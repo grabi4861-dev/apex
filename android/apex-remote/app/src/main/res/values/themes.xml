@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.ApexRemote" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/apex_surface</item>
+        <item name="android:colorBackground">@color/apex_surface</item>
+        <item name="android:statusBarColor">@color/apex_surface</item>
+        <item name="android:navigationBarColor">@color/apex_surface_container_low</item>
+        <item name="colorPrimary">@color/apex_accent</item>
+        <item name="colorOnPrimary">@color/apex_on_accent</item>
+        <item name="colorPrimaryContainer">@color/apex_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/apex_on_primary_container</item>
+        <item name="colorSecondary">@color/apex_gold</item>
+        <item name="colorSurface">@color/apex_surface</item>
+        <item name="colorSurfaceVariant">@color/apex_surface_container</item>
+        <item name="colorOnSurface">@color/apex_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/apex_on_surface_variant</item>
+        <item name="colorOutline">@color/apex_outline</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+
+    <style name="ApexSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/apex_accent</item>
+        <item name="trackTint">@color/apex_surface_container_highest</item>
+    </style>
+</resources>

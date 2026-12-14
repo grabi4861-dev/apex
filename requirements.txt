@@ -1,0 +1,39 @@
+# APEX (Autonomous Personal Executive) Dependencies
+# Core & Configuration
+pydantic>=2.7.0
+pydantic-settings>=2.2.0
+python-dotenv>=1.0.1
+keyring>=25.0.0
+secretstorage>=3.3.0; sys_platform == "linux"
+cryptography>=42.0.0
+
+# AI Provider (Official Google GenAI SDK)
+google-genai>=1.0.0
+
+# Desktop Cockpit UI (Essentials + Addons, excluding unused WebEngine/PDF to save disk)
+PySide6-Essentials>=6.7.0
+PySide6-Addons>=6.7.0
+
+# Voice System (Phase 2)
+sounddevice>=0.4.6
+numpy>=1.26.0
+faster-whisper>=1.0.0
+openwakeword>=0.4.0
+piper-tts>=1.2.0
+
+# System, Remote & Live Camera
+psutil>=5.9.8
+httpx>=0.27.0
+Pillow>=10.3.0
+qrcode>=7.4
+websockets>=12.0
+aiortc>=1.9.0
+av>=12.0.0
+
+# Desktop, Browser & File Automation (Phase 4)
+playwright>=1.44.0
+pyautogui>=0.9.54
+
+# Testing
+pytest>=8.2.0
+pytest-asyncio>=0.23.7

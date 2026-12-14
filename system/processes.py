@@ -1,0 +1,82 @@
+"""Process inspection, suspicious process flagging, and systemd service listing."""
+
+from __future__ import annotations
+
+import subprocess
+from dataclasses import dataclass
+from typing import Any
+
+import psutil
+
+
+@dataclass(frozen=True)
+class ProcessEntry:
+    pid: int
+    name: str
+    username: str
+    cpu_percent: float
+    memory_mb: float
+    status: str
+    cmdline: str
+    suspicious_reason: str = ""
+
+
+def list_processes(limit: int = 35, sort_by: str = "cpu") -> list[ProcessEntry]:
+    entries: list[ProcessEntry] = []
+    for proc in psutil.process_iter(["pid", "name", "username", "cpu_percent", "memory_info", "status", "cmdline", "exe"]):
+        try:
+            info = proc.info
+            mem_info = info.get("memory_info")
+            mem_mb = round((mem_info.rss / (1024**2)), 1) if mem_info else 0.0
+            cmd = " ".join(info.get("cmdline") or [])[:160]
+            exe = str(info.get("exe") or "")
+            suspicious = ""
+            if "(deleted)" in exe:
+                suspicious = "Executable deleted from disk while running"
+            elif exe.startswith("/tmp/") or exe.startswith("/dev/shm/"):
+                suspicious = "Running from temporary/volatile directory"
+
+            entries.append(
+                ProcessEntry(
+                    pid=int(info["pid"]),
+                    name=str(info.get("name") or ""),
+                    username=str(info.get("username") or ""),
+                    cpu_percent=round(float(info.get("cpu_percent") or 0.0), 1),
+                    memory_mb=mem_mb,
+                    status=str(info.get("status") or ""),
+                    cmdline=cmd,
+                    suspicious_reason=suspicious,
+                )
+            )
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+
+    key_fn = (lambda e: e.memory_mb) if sort_by == "memory" else (lambda e: e.cpu_percent)
+    entries.sort(key=key_fn, reverse=True)
+    return entries[:limit]
+
+
+def list_systemd_services(limit: int = 40) -> list[dict[str, Any]]:
+    proc = subprocess.run(
+        ["systemctl", "list-units", "--type=service", "--no-pager", "--plain", "--no-legend"],
+        capture_output=True,
+        text=True,
+        timeout=8,
+        check=False,
+    )
+    services: list[dict[str, Any]] = []
+    for line in proc.stdout.splitlines():
+        parts = line.split(None, 4)
+        if len(parts) >= 4:
+            services.append(
+                {
+                    "unit": parts[0],
+                    "load": parts[1],
+                    "active": parts[2],
+                    "sub": parts[3],
+                    "description": parts[4] if len(parts) > 4 else "",
+                }
+            )
+            if len(services) >= limit:
+                break
+    return services

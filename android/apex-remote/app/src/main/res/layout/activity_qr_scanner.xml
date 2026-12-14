@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080A0D">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Center Stitch Viewfinder Frame + Animated Scan Beam -->
+    <FrameLayout
+        android:layout_width="264dp"
+        android:layout_height="264dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_qr_reticle"
+        android:padding="12dp">
+
+        <View
+            android:id="@+id/qrScanBeam"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_gravity="top"
+            android:background="@color/apex_accent_soft" />
+    </FrameLayout>
+
+    <!-- Top Instructions, Stage Strip & Torch Toggle -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#E6080A0D"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.14"
+                android:text="QR DEVICE PAIRING"
+                android:textColor="#F0F6FC"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnToggleTorch"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_status_pill"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="Flash Off"
+                android:textAllCaps="false"
+                android:textColor="#20B5A5"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvScannerStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Align the QR code shown in APEX Desktop inside the frame."
+            android:textColor="#8B949E"
+            android:textSize="12sp" />
+
+        <!-- Handshake Stage Pills -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/stageQrScan"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="#2620B5A5"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingVertical="5dp"
+                android:text="1. SCAN"
+                android:textColor="#20B5A5"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/stageQrTls"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="#1FFFFFFF"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingVertical="5dp"
+                android:text="2. TLS PIN"
+                android:textColor="#8B949E"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/stageQrApprove"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="#1FFFFFFF"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingVertical="5dp"
+                android:text="3. APPROVE"
+                android:textColor="#8B949E"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/stageQrReady"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="#1FFFFFFF"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingVertical="5dp"
+                android:text="4. LINKED"
+                android:textColor="#8B949E"
+                android:textSize="9sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Permission Denied / Camera Error Overlay -->
+    <LinearLayout
+        android:id="@+id/scannerFallbackBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="24dp"
+        android:background="@drawable/bg_card"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="22dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvScannerFallbackTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Camera Access Needed"
+            android:textColor="@color/apex_on_surface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvScannerFallbackMsg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Grant camera permission to scan the laptop QR code, or enter the pairing code / JSON manually."
+            android:textColor="@color/apex_on_surface_variant"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnOpenAppSettings"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_btn_primary"
+            android:text="Open Camera Permission Settings"
+            android:textAllCaps="false"
+            android:textColor="@color/apex_on_accent"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Bottom Controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#E6080A0D"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/btnManualPair"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_btn_primary"
+            android:text="Enter Code / IP Manually"
+            android:textAllCaps="false"
+            android:textColor="@color/apex_on_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnCloseScanner"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_btn_danger"
+            android:paddingHorizontal="20dp"
+            android:text="Cancel"
+            android:textAllCaps="false"
+            android:textColor="#FFB4AB"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

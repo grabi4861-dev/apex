@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stitch Deep Graphite (Dark Mode) -->
+    <color name="apex_surface">#171A1D</color>
+    <color name="apex_surface_container_low">#1E2226</color>
+    <color name="apex_surface_container">#24292E</color>
+    <color name="apex_surface_container_high">#2D3339</color>
+    <color name="apex_surface_container_highest">#373E45</color>
+    <color name="apex_outline">#5C5F62</color>
+    <color name="apex_outline_variant">#2E3134</color>
+
+    <color name="apex_on_surface">#F7F8F6</color>
+    <color name="apex_on_surface_variant">#A9ABAF</color>
+
+    <color name="apex_accent">#20B5A5</color>
+    <color name="apex_accent_soft">#57DBC9</color>
+    <color name="apex_on_accent">#00201C</color>
+    <color name="apex_primary_container">#005048</color>
+    <color name="apex_on_primary_container">#B4FFF2</color>
+    <color name="apex_gold">#D4A853</color>
+
+    <color name="apex_success">#20B5A5</color>
+    <color name="apex_success_container">#005048</color>
+    <color name="apex_on_success_container">#B4FFF2</color>
+
+    <color name="apex_warning">#EAB308</color>
+    <color name="apex_warning_container">#2E2406</color>
+    <color name="apex_on_warning_container">#FDE047</color>
+
+    <color name="apex_error">#EF4444</color>
+    <color name="apex_error_container">#341014</color>
+    <color name="apex_on_error_container">#FCA5A5</color>
+</resources>

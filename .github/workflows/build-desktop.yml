@@ -1,0 +1,161 @@
+name: Build & Verify APEX Desktop (Windows & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows x64 Build, Install & Verify
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run cross-platform pytest suite on Windows
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pytest tests/test_cross_platform_runtime.py -v
+
+      - name: Ensure Inno Setup 6 is available
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y
+          }
+
+      - name: Build Windows PyInstaller bundle and Inno Setup installer
+        shell: pwsh
+        run: |
+          .\packaging\windows\build_windows.ps1
+          Get-Item dist\APEX-Setup-*.exe | Format-List Name, Length
+
+      - name: Test silent installation, installed launch, IPC, and clean uninstall
+        shell: pwsh
+        run: |
+          $Installer = (Get-Item dist\APEX-Setup-*.exe | Select-Object -First 1).FullName
+          $InstallDir = Join-Path $env:LOCALAPPDATA "APEX"
+          $Exe = Join-Path $InstallDir "APEX.exe"
+
+          # 1. Install
+          $pInst = Start-Process -FilePath $Installer -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($pInst.ExitCode -ne 0) { throw "Installer failed with exit code $($pInst.ExitCode)" }
+          if (-not (Test-Path $Exe)) { throw "Installed executable missing at $Exe" }
+
+          # 2. Launch installed app in headless/background mode & verify IPC + single-instance + clean quit
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $appProc = Start-Process -FilePath $Exe -ArgumentList "--background" -PassThru
+          Start-Sleep -Seconds 6
+          if ($appProc.HasExited) {
+            throw "Installed APEX.exe exited prematurely with code $($appProc.ExitCode)"
+          }
+
+          # Verify IPC status & clean quit against SingleInstanceServer
+          python scripts/verify_installed_ipc.py
+          if ($LASTEXITCODE -ne 0) { throw "Installed APEX.exe IPC verification failed" }
+          $appProc.WaitForExit(15000) | Out-Null
+
+          # 3. Uninstall cleanly
+          $Uninst = Join-Path $InstallDir "unins000.exe"
+          if (-not (Test-Path $Uninst)) { throw "Uninstaller missing at $Uninst" }
+          $pUninst = Start-Process -FilePath $Uninst -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($pUninst.ExitCode -ne 0) { throw "Uninstaller failed with exit code $($pUninst.ExitCode)" }
+          Start-Sleep -Seconds 2
+          if (Test-Path $Exe) { throw "APEX.exe remained after uninstall" }
+          Write-Host "Windows install, launch, IPC, and uninstall verified PASS."
+
+      - name: Generate SHA-256 for Windows installer
+        shell: pwsh
+        run: |
+          $f = Get-Item dist\APEX-Setup-*.exe | Select-Object -First 1
+          $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+          "$h  $($f.Name)" | Out-File -Encoding ascii dist\windows-sha256.txt
+          cat dist\windows-sha256.txt
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-windows-installer
+          path: |
+            dist/APEX-Setup-*.exe
+            dist/windows-sha256.txt
+
+  build-macos:
+    name: macOS Build, Bundle & Verify (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run cross-platform pytest suite on macOS
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pytest tests/test_cross_platform_runtime.py -v
+
+      - name: Build macOS .app bundle and .dmg
+        run: |
+          chmod +x packaging/macos/build_macos.sh
+          bash packaging/macos/build_macos.sh
+          ls -lh dist/*.dmg
+
+      - name: Verify .app bundle, Info.plist permissions, codesign, DMG mount, and launch
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          DMG="dist/APEX-${VERSION}-macos-$(uname -m).dmg"
+          codesign --verify --deep --strict dist/APEX.app
+          /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" dist/APEX.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" dist/APEX.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :NSScreenCaptureUsageDescription" dist/APEX.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :NSAppleEventsUsageDescription" dist/APEX.app/Contents/Info.plist
+
+          MNT_DIR="/tmp/apex_dmg_mount"
+          APP_TEST_DIR="/tmp/apex_app_install_test"
+          rm -rf "$APP_TEST_DIR"
+          mkdir -p "$APP_TEST_DIR"
+          hdiutil attach "$DMG" -mountpoint "$MNT_DIR" -nobrowse -quiet
+          cp -R "$MNT_DIR/APEX.app" "$APP_TEST_DIR/APEX.app"
+          test -L "$MNT_DIR/Applications"
+          hdiutil detach "$MNT_DIR" -quiet
+
+          export QT_QPA_PLATFORM=offscreen
+          "$APP_TEST_DIR/APEX.app/Contents/MacOS/APEX" --background &
+          APP_PID=$!
+          python3 scripts/verify_installed_ipc.py
+          wait "$APP_PID" || true
+          shasum -a 256 "$DMG" > "dist/macos-$(uname -m)-sha256.txt"
+          cat "dist/macos-$(uname -m)-sha256.txt"
+          echo "macOS DMG, bundle, permissions, launch, and IPC verified PASS."
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-macos-${{ matrix.arch }}-dmg
+          path: |
+            dist/APEX-*-macos-*.dmg
+            dist/macos-*-sha256.txt

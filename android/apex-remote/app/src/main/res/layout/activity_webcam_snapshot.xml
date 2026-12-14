@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/apex_surface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/camHeaderWrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <include layout="@layout/include_header" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="20dp">
+
+            <!-- Camera Identity & Authorization Banner -->
+            <LinearLayout
+                android:id="@+id/camMetaCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvCamLaptopName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Live Laptop Camera"
+                            android:textColor="@color/apex_on_surface"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvCamHardwareName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Detecting workstation camera hardware..."
+                            android:textColor="@color/apex_on_surface_variant"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvCamLiveBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_pill"
+                        android:fontFamily="monospace"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="IDLE"
+                        android:textColor="@color/apex_on_surface_variant"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvWebcamStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Hardware-isolated camera remains off until explicitly authorized on your laptop."
+                    android:textColor="@color/apex_on_surface_variant"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Stitch Dark Cinema Viewport -->
+            <FrameLayout
+                android:id="@+id/camViewportWrap"
+                android:layout_width="match_parent"
+                android:layout_height="290dp"
+                android:layout_marginTop="12dp"
+                android:background="#080A0D"
+                android:padding="2dp">
+
+                <ImageView
+                    android:id="@+id/ivWebcamSnapshot"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#080A0D"
+                    android:contentDescription="Live Laptop Camera Feed"
+                    android:scaleType="fitCenter" />
+
+                <!-- Standby Placeholder -->
+                <LinearLayout
+                    android:id="@+id/camStandbyOverlay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:src="@drawable/ic_camera"
+                        app:tint="#5C6B7A" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="monospace"
+                        android:text="CAMERA STANDBY"
+                        android:textColor="#8B949E"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvCamOverlayStats"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="10dp"
+                    android:background="#CC080A0D"
+                    android:fontFamily="monospace"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="4dp"
+                    android:text="STANDBY"
+                    android:textColor="#20B5A5"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnCamFullscreen"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="10dp"
+                    android:background="#CC080A0D"
+                    android:contentDescription="Toggle Fullscreen"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_fullscreen"
+                    app:tint="#F0F6FC" />
+            </FrameLayout>
+
+            <!-- 3-Column Stream Telemetry Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="RESOLUTION" android:textColor="@color/apex_on_surface_variant" android:textSize="9sp" />
+                    <TextView android:id="@+id/tvCamStatResolution" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Standby" android:textColor="@color/apex_on_surface" android:textSize="12sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="2dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="FRAME RATE" android:textColor="@color/apex_on_surface_variant" android:textSize="9sp" />
+                    <TextView android:id="@+id/tvCamStatFps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="0.0 FPS" android:textColor="@color/apex_on_surface" android:textSize="12sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="TRANSPORT" android:textColor="@color/apex_on_surface_variant" android:textSize="9sp" />
+                    <TextView android:id="@+id/tvCamStatTransport" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="WSS TLS" android:textColor="@color/apex_accent" android:textSize="12sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Stream Quality Selector -->
+            <LinearLayout
+                android:id="@+id/camQualityRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="QUALITY:"
+                    android:textColor="@color/apex_on_surface_variant"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnQualLow"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Low 360p"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnQualMed"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_accent"
+                    android:text="Med 480p"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_accent"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnQualHigh"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="High 720p"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Start / Stop Controls -->
+            <LinearLayout
+                android:id="@+id/camControlsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnTakeSnapshot"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_primary"
+                    android:text="Authorize &amp; Start Feed"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnCancelSnapshot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:background="@drawable/bg_btn_danger"
+                    android:paddingHorizontal="18dp"
+                    android:text="Stop"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_error"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/camBottomNavWrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <include layout="@layout/include_bottom_nav" />
+    </LinearLayout>
+</LinearLayout>

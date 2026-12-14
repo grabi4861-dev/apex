@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/apex_surface"
+    android:orientation="vertical">
+
+    <include layout="@layout/include_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Phone Document Scanner"
+                android:textColor="@color/apex_on_surface"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvScanStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Capture -> Crop/Enhance -> Optional On-Device OCR -> Save to ~/Documents/APEX/Scans"
+                android:textColor="@color/apex_on_surface_variant"
+                android:textSize="12sp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="290dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card">
+
+                <androidx.camera.view.PreviewView
+                    android:id="@+id/scanCameraPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <ImageView
+                    android:id="@+id/ivScanPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Scanned Document Preview"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnCaptureScan"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_accent"
+                    android:text="Capture"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface"
+                    android:textStyle="bold" />
+
+                <View android:layout_width="8dp" android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnRotateScan"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Rotate 90°"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface" />
+
+                <View android:layout_width="8dp" android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnEnhanceScan"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Crop/Clean"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnRunOcr"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Local OCR"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface" />
+
+                <View android:layout_width="8dp" android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnRetakeScan"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Retake"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <EditText
+                    android:id="@+id/etScanFilename"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_card_inner"
+                    android:hint="Filename (optional, e.g. Receipt_01)"
+                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/apex_on_surface"
+                    android:textColorHint="@color/apex_on_surface_variant"
+                    android:textSize="13sp" />
+
+                <RadioGroup
+                    android:id="@+id/rgScanFormat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbFormatPdf"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Save as PDF"
+                        android:textColor="@color/apex_on_surface" />
+
+                    <RadioButton
+                        android:id="@+id/rbFormatPng"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="Save as PNG"
+                        android:textColor="@color/apex_on_surface" />
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/tvOcrResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="OCR Text: (optional, processed locally on phone)"
+                    android:textColor="@color/apex_on_surface_variant"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnSendScanToLaptop"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/apex_accent"
+                    android:text="Send Scan Securely to Laptop"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/include_bottom_nav" />
+</LinearLayout>

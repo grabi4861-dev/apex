@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/apex_surface"
+    android:orientation="vertical">
+
+    <include layout="@layout/include_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Power Control &amp; Wake-on-LAN"
+                android:textColor="@color/apex_on_surface"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Wake-on-LAN Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.12"
+                    android:text="WAKE-ON-LAN (LAN MAGIC PACKET)"
+                    android:textColor="@color/apex_on_surface_variant"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvWolStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Loading laptop NIC &amp; Wake-on-LAN hardware status..."
+                    android:textColor="@color/apex_on_surface_variant"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/etWolMac"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_card_inner"
+                    android:fontFamily="monospace"
+                    android:hint="MAC Address (AA:BB:CC:DD:EE:FF)"
+                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/apex_on_surface"
+                    android:textColorHint="@color/apex_on_surface_variant"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etWolBroadcast"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_card_inner"
+                    android:fontFamily="monospace"
+                    android:hint="Subnet broadcast IP (auto-detected)"
+                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/apex_on_surface"
+                    android:textColorHint="@color/apex_on_surface_variant"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnSendWol"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Send Wake-on-LAN Magic Packet"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Remote Power Actions Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.12"
+                    android:text="BIOMETRIC-PROTECTED POWER ACTIONS"
+                    android:textColor="@color/apex_on_surface_variant"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvPowerTarget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Target Laptop: --"
+                    android:textColor="@color/apex_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnPowerLock"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:text="Lock Laptop Screen"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface" />
+
+                <Button
+                    android:id="@+id/btnPowerRestart"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="@color/apex_primary_container"
+                    android:text="Restart Laptop (Biometric + Confirm)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_warning"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnPowerShutdown"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="@color/apex_accent"
+                    android:text="Shut Down Laptop (Biometric + Confirm)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_on_surface"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/include_bottom_nav" />
+</LinearLayout>
