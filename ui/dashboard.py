@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import psutil
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
@@ -276,7 +277,7 @@ class DashboardScreen(QWidget):
 
         cpu = psutil.cpu_percent(interval=None)
         vm = psutil.virtual_memory()
-        disk = psutil.disk_usage("/")
+        disk = psutil.disk_usage(os.path.abspath(os.sep))
         bat = read_battery_health()
         convs = self.service.conversations.list_conversations(include_archived=False, limit=500)
         mems = self.service.preferences.list_memories()

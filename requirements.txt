@@ -3,6 +3,7 @@
 pydantic>=2.7.0
 pydantic-settings>=2.2.0
 python-dotenv>=1.0.1
+tzdata>=2024.1
 keyring>=25.0.0
 secretstorage>=3.3.0; sys_platform == "linux"
 cryptography>=42.0.0

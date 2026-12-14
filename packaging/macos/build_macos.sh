@@ -66,6 +66,7 @@ PYI_ARGS=(
   --hidden-import "qrcode"
   --hidden-import "PIL"
   --collect-submodules "platform_adapters"
+  --collect-data "tzdata"
   --exclude-module "PySide6.QtWebEngineCore"
   --exclude-module "PySide6.QtWebEngineWidgets"
   --distpath "$DIST_DIR"

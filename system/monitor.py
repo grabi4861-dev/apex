@@ -36,9 +36,13 @@ def get_system_snapshot() -> SystemSnapshot:
     load_1m = os.getloadavg()[0] if hasattr(os, "getloadavg") else 0.0
     vm = psutil.virtual_memory()
     sm = psutil.swap_memory()
-    disk = psutil.disk_usage("/")
+    disk = psutil.disk_usage(os.path.abspath(os.sep))
     net = psutil.net_io_counters()
-    bat = psutil.sensors_battery()
+    bat_fn = getattr(psutil, "sensors_battery", None)
+    try:
+        bat = bat_fn() if bat_fn is not None else None
+    except Exception:
+        bat = None
     uptime_sec = max(0.0, time.time() - psutil.boot_time())
 
     return SystemSnapshot(

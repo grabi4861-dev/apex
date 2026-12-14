@@ -76,9 +76,23 @@ class HealthAlert:
         return asdict(self)
 
 
+def _safe_cpu_freq():
+    fn = getattr(psutil, "cpu_freq", None)
+    if fn is None:
+        return None
+    try:
+        return fn()
+    except Exception:
+        return None
+
+
 def read_battery_health() -> dict[str, Any]:
     """Read real battery state via psutil/sysfs; never fabricate if unavailable."""
-    bat = psutil.sensors_battery()
+    fn = getattr(psutil, "sensors_battery", None)
+    try:
+        bat = fn() if fn is not None else None
+    except Exception:
+        bat = None
     if bat is None:
         return {
             "available": False,
@@ -240,7 +254,7 @@ def collect_full_health_report(scope: str = "all") -> dict[str, Any]:
         return {"timestamp": now_iso, "temperature": read_thermal_sensors()}
     if sc == "cpu":
         cpu_pct = round(float(psutil.cpu_percent(interval=None)), 1)
-        freq = psutil.cpu_freq()
+        freq = _safe_cpu_freq()
         return {
             "timestamp": now_iso,
             "cpu": {
@@ -251,7 +265,7 @@ def collect_full_health_report(scope: str = "all") -> dict[str, Any]:
         }
 
     cpu_pct = round(float(psutil.cpu_percent(interval=0.1)), 1)
-    freq = psutil.cpu_freq()
+    freq = _safe_cpu_freq()
     vm = psutil.virtual_memory()
     sm = psutil.swap_memory()
     load_1m, load_5m, load_15m = psutil.getloadavg() if hasattr(psutil, "getloadavg") else (0.0, 0.0, 0.0)
