@@ -142,3 +142,13 @@ def test_startup_greeting_time_brackets_and_single_speak(tmp_path: Path) -> None
         cockpit.force_quit()
     finally:
         lc.shutdown()
+
+
+def test_tls_identity_handles_long_hostname(tmp_path: Path) -> None:
+    from remote.tls import ensure_tls_identity_bundle
+
+    long_host = "MacBook-Pro-with-a-very-long-organizational-domain-name-exceeding-64-chars.local"
+    with patch("remote.tls.socket.gethostname", return_value=long_host):
+        bundle = ensure_tls_identity_bundle(tls_dir=tmp_path / "tls")
+    assert bundle.cert_path.is_file()
+    assert len(bundle.cert_sha256) == 64

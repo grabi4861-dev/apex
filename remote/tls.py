@@ -112,17 +112,25 @@ def ensure_tls_identity_bundle(
         except Exception:
             pass
 
-    hostname = socket.gethostname() or "apex-laptop"
+    hostname = (socket.gethostname() or "apex-laptop").strip() or "apex-laptop"
+    cn_prefix = "APEX Remote ("
+    max_host_len = 64 - len(cn_prefix) - 1
+    cn_host = hostname[:max_host_len]
+    common_name = f"{cn_prefix}{cn_host})"
     subject = issuer = x509.Name([
-        x509.NameAttribute(NameOID.COMMON_NAME, f"APEX Remote ({hostname})"),
+        x509.NameAttribute(NameOID.COMMON_NAME, common_name),
         x509.NameAttribute(NameOID.ORGANIZATION_NAME, "APEX"),
     ])
 
     san_entries: list[x509.GeneralName] = [
         x509.DNSName("localhost"),
-        x509.DNSName(hostname),
         x509.IPAddress(ipaddress.ip_address("127.0.0.1")),
     ]
+    if hostname and len(hostname) <= 253 and " " not in hostname:
+        try:
+            san_entries.insert(1, x509.DNSName(hostname))
+        except Exception:
+            pass
     for raw_ip in all_ips:
         try:
             ip_obj = ipaddress.ip_address(raw_ip)
