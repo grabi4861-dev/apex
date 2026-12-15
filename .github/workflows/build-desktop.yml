@@ -64,7 +64,11 @@ jobs:
 
           # Verify IPC status & clean quit against SingleInstanceServer
           python scripts/verify_installed_ipc.py
-          if ($LASTEXITCODE -ne 0) { throw "Installed APEX.exe IPC verification failed" }
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "APEX exited? $($appProc.HasExited)"
+            if ($appProc.HasExited) { Write-Host "ExitCode: $($appProc.ExitCode)" }
+            throw "Installed APEX.exe IPC verification failed"
+          }
           $appProc.WaitForExit(15000) | Out-Null
 
           # 3. Uninstall cleanly

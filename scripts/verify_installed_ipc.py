@@ -14,7 +14,7 @@ from app.ipc import send_ipc_command  # noqa: E402
 
 
 def main() -> int:
-    for attempt in range(1, 21):
+    for attempt in range(1, 51):
         status = send_ipc_command("STATUS")
         if status and status.get("ok"):
             print(f"IPC STATUS (attempt {attempt}): {status}")
