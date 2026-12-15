@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 import platform
 import time
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -20,6 +22,7 @@ from platform_adapters import detect_system_capabilities, get_platform_adapter
 from system.files import create_folder, search_files
 from system.health_monitor import collect_full_health_report
 from ui.cockpit import ApexCockpitWindow
+from ui.welcome import build_startup_greeting_message, compute_time_greeting
 
 
 def _qapp() -> QApplication:
@@ -100,3 +103,42 @@ def test_single_instance_ipc_loopback() -> None:
             assert "PING" in seen
         finally:
             srv.stop()
+
+
+def test_startup_greeting_time_brackets_and_single_speak(tmp_path: Path) -> None:
+    tz = timezone.utc
+    assert compute_time_greeting(datetime(2026, 12, 15, 5, 0, tzinfo=tz)) == "GOOD MORNING"
+    assert compute_time_greeting(datetime(2026, 12, 15, 11, 59, tzinfo=tz)) == "GOOD MORNING"
+    assert compute_time_greeting(datetime(2026, 12, 15, 12, 0, tzinfo=tz)) == "GOOD AFTERNOON"
+    assert compute_time_greeting(datetime(2026, 12, 15, 16, 59, tzinfo=tz)) == "GOOD AFTERNOON"
+    assert compute_time_greeting(datetime(2026, 12, 15, 17, 0, tzinfo=tz)) == "GOOD EVENING"
+    assert compute_time_greeting(datetime(2026, 12, 15, 20, 59, tzinfo=tz)) == "GOOD EVENING"
+    assert compute_time_greeting(datetime(2026, 12, 15, 21, 0, tzinfo=tz)) == "GOOD NIGHT"
+    assert compute_time_greeting(datetime(2026, 12, 15, 4, 59, tzinfo=tz)) == "GOOD NIGHT"
+
+    _, m_text = build_startup_greeting_message("Sujith", datetime(2026, 12, 15, 8, 30, tzinfo=tz))
+    _, a_text = build_startup_greeting_message("Sujith", datetime(2026, 12, 15, 14, 0, tzinfo=tz))
+    _, e_text = build_startup_greeting_message("Sujith", datetime(2026, 12, 15, 19, 0, tzinfo=tz))
+    _, n_text = build_startup_greeting_message("", datetime(2026, 12, 15, 23, 0, tzinfo=tz))
+    assert "Good morning! Welcome back, Sujith." in m_text
+    assert "Good afternoon! Welcome back, Sujith." in a_text
+    assert "Good evening! Welcome back, Sujith." in e_text
+    assert "Good night! Welcome back." in n_text
+
+    _qapp()
+    lc = AppLifecycle(settings=ApexSettings(GEMINI_API_KEY=None), db_path=tmp_path / "greet.db")
+    lc.startup()
+    try:
+        svc = ConversationService(settings=lc.settings, db=lc.db)
+        svc.db.set_state("onboarding_completed", "true")
+        svc.db.set_state("user_display_name", "Sujith")
+        lc.settings.set_gemini_key("test-dummy-key-for-ui-only")
+        cockpit = ApexCockpitWindow(settings=lc.settings, env_report=lc.env_report, service=svc)
+        with patch.object(cockpit.voice_service, "speak_startup_greeting", return_value={"ok": True, "spoken": True}) as mock_speak:
+            cockpit.show_welcome_experience()
+            cockpit.show_welcome_experience()
+            time.sleep(0.08)
+            assert mock_speak.call_count == 1
+        cockpit.force_quit()
+    finally:
+        lc.shutdown()

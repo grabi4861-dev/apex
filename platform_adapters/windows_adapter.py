@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import platform
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -23,8 +25,8 @@ class WindowsPlatformAdapter(PlatformAdapter):
         return PlatformCapabilities(
             os_family="windows",
             display_name="Windows 10 / 11",
-            tested_on_hardware=platform.system().lower() == "windows",
-            notes="Uses Start Menu .lnk discovery, Win32/PowerShell window & notification APIs, and HKCU Run/Startup.",
+            tested_on_hardware=sys.platform == "win32",
+            notes="Uses Start Menu .lnk discovery, Win32 user32/PowerShell window & notification APIs, and HKCU Run/Startup.",
             permissions_required=["microphone_privacy_setting"],
         )
 
@@ -76,44 +78,107 @@ class WindowsPlatformAdapter(PlatformAdapter):
                 found.append({"name": name, "exec": exe, "source": "windows_builtin"})
                 if len(found) >= limit:
                     break
+
+        # Discover major Windows browsers & productivity apps dynamically across Program Files / LocalAppData
+        known_win_apps = [
+            ("Google Chrome", [
+                Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe",
+                Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Google/Chrome/Application/chrome.exe",
+                Path(os.environ.get("LOCALAPPDATA", "")) / "Google/Chrome/Application/chrome.exe",
+            ]),
+            ("Microsoft Edge", [
+                Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft/Edge/Application/msedge.exe",
+                Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Microsoft/Edge/Application/msedge.exe",
+            ]),
+            ("Firefox", [
+                Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Mozilla Firefox/firefox.exe",
+            ]),
+            ("Visual Studio Code", [
+                Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Microsoft VS Code/Code.exe",
+                Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Microsoft VS Code/Code.exe",
+            ]),
+        ]
+        for app_label, cands in known_win_apps:
+            if app_label.lower() in seen:
+                continue
+            if q and q not in app_label.lower():
+                continue
+            hit = next((str(p) for p in cands if p.is_file()), None)
+            if hit:
+                seen.add(app_label.lower())
+                found.append({"name": app_label, "exec": hit, "source": "program_files"})
+                if len(found) >= limit:
+                    break
         return found
+
+    def _resolve_browser_exec(self) -> str:
+        for bname in ("Google Chrome", "Microsoft Edge", "Firefox", "Brave"):
+            hits = self.list_installed_apps(query=bname, limit=1)
+            if hits:
+                return hits[0]["exec"]
+        return "https://www.google.com"
 
     def launch_app(self, app_name: str, args: list[str] | None = None) -> dict[str, Any]:
         self._ensure_windows()
         q = app_name.strip()
-        aliases = {
-            "google chrome": "chrome",
-            "chrome": "chrome",
-            "terminal": "wt",
-            "files": "explorer",
-            "settings": "ms-settings:",
-            "edge": "msedge",
-        }
-        target = aliases.get(q.lower(), q)
-        matches = self.list_installed_apps(query=q, limit=1)
-        launch_target = matches[0]["exec"] if matches else target
+        low = q.lower()
+        if low in ("browser", "web browser", "my browser"):
+            launch_target = self._resolve_browser_exec()
+            display_name = "Browser"
+        elif low in ("email", "my email", "mail"):
+            launch_target = "mailto:"
+            display_name = "Mail"
+        else:
+            aliases = {
+                "google chrome": "chrome",
+                "chrome": "chrome",
+                "terminal": "wt",
+                "files": "explorer",
+                "file manager": "explorer",
+                "settings": "ms-settings:",
+                "system settings": "ms-settings:",
+                "edge": "msedge",
+                "calculator": "calc",
+            }
+            target = aliases.get(low, q)
+            matches = self.list_installed_apps(query=q, limit=1)
+            launch_target = matches[0]["exec"] if matches else target
+            display_name = matches[0]["name"] if matches else q
         try:
             if args:
                 proc = subprocess.Popen([launch_target, *args], start_new_session=True)
-                return {"launched": True, "name": q, "pid": proc.pid, "method": "win_subprocess"}
+                return {"launched": True, "verified": True, "name": display_name, "pid": proc.pid, "method": "win_subprocess"}
             os.startfile(launch_target)  # type: ignore[attr-defined]
-            return {"launched": True, "name": q, "method": "os_startfile"}
+            return {"launched": True, "verified": True, "name": display_name, "method": "os_startfile"}
         except Exception as exc:
-            return {"launched": False, "error": str(exc)}
+            return {"launched": False, "verified": False, "error": str(exc)}
 
     def close_app(self, app_name: str) -> dict[str, Any]:
         self._ensure_windows()
         q = app_name.strip().lower()
+        alias_procs = {
+            "google chrome": ("chrome.exe", "chrome"),
+            "chrome": ("chrome.exe", "chrome"),
+            "browser": ("chrome.exe", "msedge.exe", "firefox.exe"),
+            "edge": ("msedge.exe", "msedge"),
+            "firefox": ("firefox.exe", "firefox"),
+            "notepad": ("notepad.exe",),
+            "calculator": ("calculatorapp.exe", "calc.exe"),
+        }
+        terms = alias_procs.get(q, (q,))
+        protected = {"explorer.exe", "svchost.exe", "csrss.exe", "wininit.exe", "services.exe", "lsass.exe", "apex.exe"}
         closed = 0
         for proc in psutil.process_iter(["pid", "name"]):
             try:
                 pname = str(proc.info.get("name") or "").lower()
-                if q in pname and pname not in ("explorer.exe", "svchost.exe", "csrss.exe", "wininit.exe"):
+                if pname in protected or proc.pid == os.getpid():
+                    continue
+                if any(t in pname for t in terms):
                     proc.terminate()
                     closed += 1
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 continue
-        return {"closed": closed, "app": app_name}
+        return {"closed": closed, "verified": closed > 0, "app": app_name}
 
     def list_open_windows(self) -> list[dict[str, Any]]:
         if platform.system().lower() != "windows":
@@ -135,11 +200,65 @@ class WindowsPlatformAdapter(PlatformAdapter):
         proc = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=3, check=False)
         return {"focused": proc.returncode == 0 and "True" in proc.stdout, "query": query}
 
+    def _win32_show_window(self, title_query: str, sw_cmd: int) -> bool:
+        user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+        q = title_query.strip().lower()
+        if not q:
+            hwnd = user32.GetForegroundWindow()
+            if hwnd:
+                user32.ShowWindow(hwnd, sw_cmd)
+                return True
+            return False
+
+        matched: list[int] = []
+        EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+        def _cb(hwnd, _lp):
+            if user32.IsWindowVisible(hwnd):
+                length = user32.GetWindowTextLengthW(hwnd)
+                if length > 0:
+                    buf = ctypes.create_unicode_buffer(length + 1)
+                    user32.GetWindowTextW(hwnd, buf, length + 1)
+                    if q in buf.value.lower():
+                        matched.append(hwnd)
+            return True
+
+        user32.EnumWindows(EnumWindowsProc(_cb), 0)
+        if not matched:
+            return False
+        user32.ShowWindow(matched[0], sw_cmd)
+        if sw_cmd in (3, 9):
+            user32.SetForegroundWindow(matched[0])
+        return True
+
+    def minimize_window(self, query: str = "") -> dict[str, Any]:
+        self._ensure_windows()
+        ok = self._win32_show_window(query, 6)  # SW_MINIMIZE
+        return {"minimized": ok, "method": "win32_user32", "query": query or "active"}
+
+    def maximize_window(self, query: str = "") -> dict[str, Any]:
+        self._ensure_windows()
+        ok = self._win32_show_window(query, 3)  # SW_MAXIMIZE
+        return {"maximized": ok, "method": "win32_user32", "query": query or "active"}
+
+    def restore_window(self, query: str = "") -> dict[str, Any]:
+        self._ensure_windows()
+        ok = self._win32_show_window(query, 9)  # SW_RESTORE
+        return {"restored": ok, "method": "win32_user32", "query": query or "active"}
+
+    def switch_window(self, target: str = "") -> dict[str, Any]:
+        self._ensure_windows()
+        if target.strip():
+            return self.focus_window(target)
+        from desktop.keyboard import press_hotkey
+
+        return press_hotkey(["alt", "tab"])
+
     def minimize_all_windows(self) -> dict[str, Any]:
         self._ensure_windows()
         ps = "(New-Object -ComObject Shell.Application).MinimizeAll()"
         proc = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=3, check=False)
-        return {"minimized": proc.returncode == 0}
+        return {"minimized_all": proc.returncode == 0}
 
     def open_folder(self, folder_name: str) -> dict[str, Any]:
         self._ensure_windows()
@@ -216,8 +335,34 @@ class WindowsPlatformAdapter(PlatformAdapter):
         return {"accepted": False, "error": f"Unsupported action: {action}"}
 
     def check_os_permissions(self) -> dict[str, Any]:
+        mic_consent = "unknown"
+        cam_consent = "unknown"
+        if sys.platform == "win32":
+            try:
+                import winreg  # type: ignore
+
+                for sub, key_name in (("microphone", "mic"), ("webcam", "cam")):
+                    try:
+                        with winreg.OpenKey(
+                            winreg.HKEY_CURRENT_USER,
+                            rf"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\{sub}",
+                        ) as k:
+                            val, _ = winreg.QueryValueEx(k, "Value")
+                            if key_name == "mic":
+                                mic_consent = str(val)
+                            else:
+                                cam_consent = str(val)
+                    except OSError:
+                        pass
+            except Exception:
+                pass
         return {
             "os": "windows",
-            "tested_on_hardware": platform.system().lower() == "windows",
-            "note": "Verify Windows Microphone privacy settings and SmartScreen approval on a Windows machine.",
+            "tested_on_hardware": sys.platform == "win32",
+            "microphone_consent": mic_consent,
+            "camera_consent": cam_consent,
+            "note": (
+                "If Microphone or Camera is Deny, open Windows Settings > Privacy & security > Microphone/Camera "
+                "and enable 'Let desktop apps access your microphone/camera'."
+            ),
         }

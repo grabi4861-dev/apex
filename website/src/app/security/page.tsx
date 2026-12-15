@@ -1,5 +1,6 @@
 import React from "react";
 import { Fingerprint, KeyRound, Lock, MicOff, QrCode, ShieldCheck } from "lucide-react";
+import { InteractiveSurface, MotionReveal } from "@/components/MotionPrimitives";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
@@ -59,21 +60,24 @@ export default function SecurityPage() {
 
         <section className="bg-[var(--apex-bg-elevated)] py-20 lg:py-24">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 md:grid-cols-2 lg:grid-cols-3 lg:px-8">
-            {SECURITY_PILLARS.map((item) => {
+            {SECURITY_PILLARS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <article
-                  key={item.title}
-                  className="flex h-full flex-col gap-3 rounded-2xl border border-[var(--apex-border)] bg-[var(--apex-surface)] p-7"
-                >
-                  <Icon className="h-6 w-6 text-[var(--apex-accent)]" />
-                  <h2 className="font-headline text-lg font-medium text-[var(--apex-ink)]">
-                    {item.title}
-                  </h2>
-                  <p className="text-[15px] leading-relaxed text-[var(--apex-ink-muted)]">
-                    {item.desc}
-                  </p>
-                </article>
+                <MotionReveal key={item.title} delayMs={idx * 60}>
+                  <InteractiveSurface className="h-full">
+                    <article
+                      className="apex-card flex h-full flex-col gap-3 rounded-2xl border border-[var(--apex-border)] bg-[var(--apex-surface)] p-7"
+                    >
+                      <Icon className="h-6 w-6 text-[var(--apex-accent)]" />
+                      <h2 className="font-headline text-lg font-medium text-[var(--apex-ink)]">
+                        {item.title}
+                      </h2>
+                      <p className="text-[15px] leading-relaxed text-[var(--apex-ink-muted)]">
+                        {item.desc}
+                      </p>
+                    </article>
+                  </InteractiveSurface>
+                </MotionReveal>
               );
             })}
           </div>

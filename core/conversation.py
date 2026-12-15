@@ -313,7 +313,11 @@ class ConversationService:
                 "properties": {"title_query": {"type": "string"}},
                 "required": [],
             },
-            handler=lambda args: minimize_window(str(args.get("title_query", ""))),
+            handler=lambda args: (
+                minimize_window(str(args.get("title_query", "")))
+                if self.platform_adapter.capabilities.os_family == "linux"
+                else self.platform_adapter.minimize_window(str(args.get("title_query", "")))
+            ),
             permission_level=LEVEL_NORMAL,
         )
         self.tool_router.register(
@@ -324,7 +328,11 @@ class ConversationService:
                 "properties": {"title_query": {"type": "string"}},
                 "required": [],
             },
-            handler=lambda args: maximize_window(str(args.get("title_query", ""))),
+            handler=lambda args: (
+                maximize_window(str(args.get("title_query", "")))
+                if self.platform_adapter.capabilities.os_family == "linux"
+                else self.platform_adapter.maximize_window(str(args.get("title_query", "")))
+            ),
             permission_level=LEVEL_NORMAL,
         )
         self.tool_router.register(
@@ -335,7 +343,11 @@ class ConversationService:
                 "properties": {"title_query": {"type": "string"}},
                 "required": [],
             },
-            handler=lambda args: restore_window(str(args.get("title_query", ""))),
+            handler=lambda args: (
+                restore_window(str(args.get("title_query", "")))
+                if self.platform_adapter.capabilities.os_family == "linux"
+                else self.platform_adapter.restore_window(str(args.get("title_query", "")))
+            ),
             permission_level=LEVEL_NORMAL,
         )
         self.tool_router.register(
@@ -357,7 +369,11 @@ class ConversationService:
                 "properties": {"target": {"type": "string"}},
                 "required": [],
             },
-            handler=lambda args: switch_window(str(args.get("target", ""))),
+            handler=lambda args: (
+                switch_window(str(args.get("target", "")))
+                if self.platform_adapter.capabilities.os_family == "linux"
+                else self.platform_adapter.switch_window(str(args.get("target", "")))
+            ),
             permission_level=LEVEL_NORMAL,
         )
         self.tool_router.register(
@@ -1439,7 +1455,7 @@ class ConversationService:
         app_name = str(args["app_name"])
         extra = [str(a) for a in (args.get("args") or [])]
         low = app_name.strip().lower()
-        if low in ("chrome", "google chrome") and not extra:
+        if low in ("chrome", "google chrome") and not extra and self.platform_adapter.capabilities.os_family == "linux":
             res = open_chrome_profile(profile_query=self.desktop_context.active_chrome_profile_dir, aliases=self._chrome_aliases())
             if res.get("opened"):
                 prof = res.get("profile") or {}
@@ -2071,7 +2087,12 @@ class ConversationService:
         if act == "hotkey":
             return press_hotkey(list(args.get("keys") or []))
         if act == "focus_window":
-            return focus_window(str(args.get("text", "")))
+            txt = str(args.get("text", ""))
+            return (
+                focus_window(txt)
+                if self.platform_adapter.capabilities.os_family == "linux"
+                else self.platform_adapter.focus_window(txt)
+            )
         raise ValueError(f"Unknown desktop input action: {act}")
 
     def _tool_manage_files(self, args: dict[str, Any]) -> dict[str, Any]:

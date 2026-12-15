@@ -228,36 +228,51 @@
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnQualLow"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    app:cornerRadius="12dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="8dp"
                     android:backgroundTint="@color/apex_surface_container_high"
                     android:text="Low 360p"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_surface"
                     android:textSize="11sp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnQualMed"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    app:cornerRadius="12dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="8dp"
                     android:backgroundTint="@color/apex_accent"
                     android:text="Med 480p"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_accent"
                     android:textSize="11sp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnQualHigh"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    app:cornerRadius="12dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="8dp"
                     android:backgroundTint="@color/apex_surface_container_high"
                     android:text="High 720p"
                     android:textAllCaps="false"
@@ -273,25 +288,30 @@
                 android:layout_marginTop="14dp"
                 android:orientation="horizontal">
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnTakeSnapshot"
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="50dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_btn_primary"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp"
                     android:text="Authorize &amp; Start Feed"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_accent"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnCancelSnapshot"
                     android:layout_width="wrap_content"
-                    android:layout_height="50dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="50dp"
                     android:background="@drawable/bg_btn_danger"
                     android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp"
                     android:text="Stop"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_error"

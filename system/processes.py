@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import platform
+import shutil
 import subprocess
 from dataclasses import dataclass
 from typing import Any
@@ -57,14 +59,73 @@ def list_processes(limit: int = 35, sort_by: str = "cpu") -> list[ProcessEntry]:
 
 
 def list_systemd_services(limit: int = 40) -> list[dict[str, Any]]:
-    proc = subprocess.run(
-        ["systemctl", "list-units", "--type=service", "--no-pager", "--plain", "--no-legend"],
-        capture_output=True,
-        text=True,
-        timeout=8,
-        check=False,
-    )
-    services: list[dict[str, Any]] = []
+    sys_name = platform.system().lower()
+    if sys_name.startswith("win") and hasattr(psutil, "win_service_iter"):
+        services: list[dict[str, Any]] = []
+        try:
+            for svc in psutil.win_service_iter():
+                try:
+                    info = svc.as_dict()
+                    services.append(
+                        {
+                            "unit": str(info.get("name") or ""),
+                            "load": str(info.get("start_type") or "auto"),
+                            "active": str(info.get("status") or ""),
+                            "sub": str(info.get("username") or ""),
+                            "description": str(info.get("display_name") or ""),
+                        }
+                    )
+                    if len(services) >= limit:
+                        break
+                except Exception:
+                    continue
+        except Exception:
+            pass
+        return services
+
+    if sys_name == "darwin" and shutil.which("launchctl"):
+        try:
+            proc = subprocess.run(
+                ["launchctl", "list"],
+                capture_output=True,
+                text=True,
+                timeout=4,
+                check=False,
+            )
+            services = []
+            for line in proc.stdout.splitlines()[1:]:
+                parts = line.split("\t", 2)
+                if len(parts) == 3:
+                    pid_s, status_s, label = parts
+                    services.append(
+                        {
+                            "unit": label,
+                            "load": "loaded",
+                            "active": "running" if pid_s != "-" else "idle",
+                            "sub": f"pid={pid_s}" if pid_s != "-" else f"rc={status_s}",
+                            "description": "macOS LaunchAgent / Daemon",
+                        }
+                    )
+                    if len(services) >= limit:
+                        break
+            return services
+        except Exception:
+            return []
+
+    if not shutil.which("systemctl"):
+        return []
+
+    try:
+        proc = subprocess.run(
+            ["systemctl", "list-units", "--type=service", "--no-pager", "--plain", "--no-legend"],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+    except Exception:
+        return []
+    services = []
     for line in proc.stdout.splitlines():
         parts = line.split(None, 4)
         if len(parts) >= 4:

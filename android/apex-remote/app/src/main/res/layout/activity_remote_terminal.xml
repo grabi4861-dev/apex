@@ -104,18 +104,21 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:paddingVertical="4dp"
             android:paddingStart="12dp"
             android:paddingEnd="6dp">
 
             <EditText
                 android:id="@+id/etTerminalCmd"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
                 android:fontFamily="monospace"
@@ -127,26 +130,35 @@
                 android:textColorHint="@color/apex_on_surface_variant"
                 android:textSize="13sp" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnCancelTerm"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
+                android:minHeight="38dp"
+                android:minWidth="0dp"
                 android:layout_marginEnd="6dp"
-                android:backgroundTint="@color/apex_primary_container"
+                android:background="@drawable/bg_btn_danger"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="7dp"
                 android:text="Stop"
                 android:textAllCaps="false"
-                android:textColor="@color/apex_accent_soft"
+                android:textColor="@color/apex_error"
                 android:textSize="12sp"
+                android:textStyle="bold"
                 android:visibility="gone" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnRunTerm"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:backgroundTint="@color/apex_accent"
+                android:layout_height="wrap_content"
+                android:minHeight="38dp"
+                android:minWidth="0dp"
+                android:background="@drawable/bg_btn_primary"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="7dp"
                 android:text="Run"
                 android:textAllCaps="false"
-                android:textColor="@color/apex_on_surface"
+                android:textColor="@color/apex_on_accent"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>

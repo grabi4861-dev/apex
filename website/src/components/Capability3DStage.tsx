@@ -120,19 +120,54 @@ export default function Capability3DStage({
     }
 
     let rafId = 0;
+    let isVisible = true;
+    let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
+    let px = 0;
+    let py = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      px = ((e.clientX - rect.left) / rect.width - 0.5) * 0.85;
+      py = ((e.clientY - rect.top) / rect.height - 0.5) * 0.65;
+    };
+    const onPointerLeave = () => {
+      px = 0;
+      py = 0;
+    };
+    const onVisibility = () => {
+      isTabVisible = !document.hidden;
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+    container.addEventListener("pointermove", onPointerMove, { passive: true });
+    container.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+
     const t0 = performance.now();
     const tick = (now: number) => {
+      if (!reducedMotion) rafId = requestAnimationFrame(tick);
+      if (!isVisible || !isTabVisible) return;
       const t = (now - t0) * 0.001;
       const spd = reducedMotion ? 0.05 : 1.0;
-      group.rotation.y = t * 0.45 * spd;
-      group.rotation.x = Math.sin(t * 0.6 * spd) * 0.2;
+      const targetY = t * 0.45 * spd + px;
+      const targetX = Math.sin(t * 0.6 * spd) * 0.2 + py;
+      group.rotation.y += (targetY - group.rotation.y) * 0.1;
+      group.rotation.x += (targetX - group.rotation.x) * 0.1;
       renderer?.render(scene, camera);
-      if (!reducedMotion) rafId = requestAnimationFrame(tick);
     };
     tick(performance.now());
 
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
       geometries.forEach((g) => g.dispose());
       solidMat.dispose();
       wireMat.dispose();

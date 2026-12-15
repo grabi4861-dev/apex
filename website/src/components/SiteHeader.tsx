@@ -48,7 +48,7 @@ export default function SiteHeader({ onReplayIntro: _onReplayIntro }: SiteHeader
         </Link>
 
         {/* Center Navigation */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
           {PRIMARY_NAV.map((item) => {
             const active = pathname === item.match && item.match !== "/";
             return (
@@ -56,10 +56,10 @@ export default function SiteHeader({ onReplayIntro: _onReplayIntro }: SiteHeader
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`text-[14px] font-medium transition-colors duration-150 ${
+                className={`relative py-1 text-[14px] font-medium transition-colors duration-150 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:origin-center after:bg-[var(--apex-accent)] after:transition-transform after:duration-200 ${
                   active
-                    ? "text-[var(--apex-ink)]"
-                    : "text-[var(--apex-ink-muted)] hover:text-[var(--apex-ink)]"
+                    ? "text-[var(--apex-ink)] after:scale-x-100"
+                    : "text-[var(--apex-ink-muted)] after:scale-x-0 hover:text-[var(--apex-ink)] hover:after:scale-x-100"
                 }`}
               >
                 {item.label}

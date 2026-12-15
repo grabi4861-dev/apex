@@ -56,6 +56,24 @@ class PlatformAdapter(ABC):
     def minimize_all_windows(self) -> dict[str, Any]:
         """Show desktop / minimize active windows."""
 
+    def minimize_window(self, query: str = "") -> dict[str, Any]:
+        """Minimize a matching or active window."""
+        return {"minimized": False, "error": "Not implemented for this platform."}
+
+    def maximize_window(self, query: str = "") -> dict[str, Any]:
+        """Maximize a matching or active window."""
+        return {"maximized": False, "error": "Not implemented for this platform."}
+
+    def restore_window(self, query: str = "") -> dict[str, Any]:
+        """Restore a minimized or maximized window."""
+        return {"restored": False, "error": "Not implemented for this platform."}
+
+    def switch_window(self, target: str = "") -> dict[str, Any]:
+        """Switch focus to a matching window or cycle windows."""
+        if target.strip():
+            return self.focus_window(target)
+        return {"switched": False, "error": "Not implemented for this platform."}
+
     @abstractmethod
     def open_folder(self, folder_name: str) -> dict[str, Any]:
         """Open a standard user folder (Downloads, Documents, Desktop)."""

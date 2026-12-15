@@ -38,14 +38,17 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnAddCustomMacro"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:backgroundTint="@color/apex_accent"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:background="@drawable/bg_btn_primary"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
             android:text="+ Custom"
             android:textAllCaps="false"
-            android:textColor="@color/apex_on_surface"
+            android:textColor="@color/apex_on_accent"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

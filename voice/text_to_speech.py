@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import logging
+import os
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import threading
 import wave
 from pathlib import Path
@@ -203,7 +207,7 @@ class TextToSpeechEngine:
                         return self._play_sounddevice(sd, pcm, sr)
                     except Exception:
                         pass
-                return self._play_aplay(pcm, sr)
+                return self._play_platform_fallback(pcm, sr)
             finally:
                 self.interrupt.mark_speaking(False)
 
@@ -231,6 +235,16 @@ class TextToSpeechEngine:
 
             pcm, sr = self.synthesize_pcm(text)
             if pcm.size == 0:
+                if sys.platform == "darwin" and shutil.which("say"):
+                    ok = self._speak_macos_say(clean)
+                    if ok and self.diagnostics:
+                        self.diagnostics.record("TTS_PLAYBACK_COMPLETED", "backend=macos-say")
+                    return ok
+                if sys.platform == "win32":
+                    ok = self._speak_windows_sapi(clean)
+                    if ok and self.diagnostics:
+                        self.diagnostics.record("TTS_PLAYBACK_COMPLETED", "backend=windows-sapi")
+                    return ok
                 if shutil.which("spd-say"):
                     ok = self._speak_spd_say(clean, lang="en")
                     if ok and self.diagnostics:
@@ -249,9 +263,9 @@ class TextToSpeechEngine:
 
                         ok = self._play_sounddevice(sd, pcm, sr)
                     except Exception:
-                        ok = self._play_aplay(pcm, sr)
+                        ok = self._play_platform_fallback(pcm, sr)
                 else:
-                    ok = self._play_aplay(pcm, sr)
+                    ok = self._play_platform_fallback(pcm, sr)
             finally:
                 self.interrupt.mark_speaking(False)
 
@@ -298,6 +312,108 @@ class TextToSpeechEngine:
                 chunk = pcm[start : start + chunk_frames]
                 out.write(chunk.reshape(-1, 1))
         return True
+
+    def _play_platform_fallback(self, pcm: np.ndarray, sr: int) -> bool:
+        """Cross-platform audio playback fallback (winsound on Windows, afplay on macOS, pw-play/aplay on Linux)."""
+        if sys.platform == "win32":
+            try:
+                import winsound  # type: ignore
+
+                buf = io.BytesIO()
+                int16_pcm = (np.clip(pcm, -1.0, 1.0) * 32767.0).astype(np.int16)
+                with wave.open(buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(sr)
+                    wf.writeframes(int16_pcm.tobytes())
+                winsound.PlaySound(buf.getvalue(), winsound.SND_MEMORY)
+                return True
+            except Exception as exc:
+                self.last_error = f"Windows winsound playback error: {exc}"
+                return False
+        if sys.platform == "darwin" and shutil.which("afplay"):
+            tmp_path: str | None = None
+            try:
+                int16_pcm = (np.clip(pcm, -1.0, 1.0) * 32767.0).astype(np.int16)
+                with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+                    tmp_path = tf.name
+                with wave.open(tmp_path, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(sr)
+                    wf.writeframes(int16_pcm.tobytes())
+                proc = subprocess.Popen(["afplay", tmp_path], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                while proc.poll() is None:
+                    if self.interrupt.should_stop():
+                        proc.terminate()
+                        return False
+                    self.interrupt._stop_event.wait(0.05)
+                return proc.returncode == 0
+            except Exception as exc:
+                self.last_error = f"macOS afplay error: {exc}"
+                return False
+            finally:
+                if tmp_path:
+                    try:
+                        os.unlink(tmp_path)
+                    except OSError:
+                        pass
+        return self._play_aplay(pcm, sr)
+
+    def _speak_macos_say(self, text: str) -> bool:
+        if not shutil.which("say"):
+            self.last_error = "macOS say utility not found."
+            return False
+        wpm = max(90, min(360, int(round(175 * self.speed))))
+        self.interrupt.mark_speaking(True)
+        proc = subprocess.Popen(
+            ["say", "-r", str(wpm), text],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            while proc.poll() is None:
+                if self.interrupt.should_stop():
+                    proc.terminate()
+                    return False
+                self.interrupt._stop_event.wait(0.05)
+            ok = proc.returncode == 0
+            if not ok:
+                err = proc.stderr.read().decode("utf-8", errors="ignore").strip() if proc.stderr else ""
+                self.last_error = err or f"macOS say exited with code {proc.returncode}"
+            return ok
+        finally:
+            self.interrupt.mark_speaking(False)
+
+    def _speak_windows_sapi(self, text: str) -> bool:
+        rate = max(-10, min(10, int(round((self.speed - 1.0) * 6))))
+        vol = max(0, min(100, int(round(self.volume * 100))))
+        safe_txt = text.replace("'", "''")
+        ps = (
+            "Add-Type -AssemblyName System.Speech; "
+            "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+            "try { $s.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::Female) } catch {}; "
+            f"$s.Rate = {rate}; $s.Volume = {vol}; $s.Speak('{safe_txt}')"
+        )
+        self.interrupt.mark_speaking(True)
+        proc = subprocess.Popen(
+            ["powershell", "-NoProfile", "-Command", ps],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            while proc.poll() is None:
+                if self.interrupt.should_stop():
+                    proc.terminate()
+                    return False
+                self.interrupt._stop_event.wait(0.05)
+            ok = proc.returncode == 0
+            if not ok:
+                err = proc.stderr.read().decode("utf-8", errors="ignore").strip() if proc.stderr else ""
+                self.last_error = err or f"Windows SAPI exited with code {proc.returncode}"
+            return ok
+        finally:
+            self.interrupt.mark_speaking(False)
 
     def _play_aplay(self, pcm: np.ndarray, sr: int) -> bool:
         if shutil.which("pw-play"):

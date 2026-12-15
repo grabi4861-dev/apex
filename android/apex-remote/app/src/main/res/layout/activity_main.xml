@@ -44,14 +44,16 @@
                     android:textColor="@color/apex_on_surface"
                     android:textSize="12sp" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnBannerAction"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="36dp"
                     android:layout_marginStart="10dp"
                     android:background="@drawable/bg_btn_primary"
                     android:minWidth="0dp"
                     android:paddingHorizontal="14dp"
+                    android:paddingVertical="7dp"
                     android:text="Fix"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_accent"
@@ -96,7 +98,7 @@
                     android:textSize="12sp" />
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:gravity="center"
@@ -106,33 +108,40 @@
                         android:id="@+id/tvHeroLaptopPill"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxWidth="180dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:background="@drawable/bg_status_pill"
-                        android:fontFamily="monospace"
+                        android:fontFamily="sans-serif-medium"
                         android:paddingHorizontal="11dp"
                         android:paddingVertical="5dp"
                         android:text="Not Paired"
                         android:textColor="@color/apex_on_surface_variant"
-                        android:textSize="10sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/tvHeroTransportPill"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxWidth="150dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_status_pill"
-                        android:fontFamily="monospace"
+                        android:fontFamily="sans-serif-medium"
                         android:paddingHorizontal="11dp"
                         android:paddingVertical="5dp"
                         android:text="Standby"
                         android:textColor="@color/apex_accent"
-                        android:textSize="10sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <!-- Primary Pill CTA: Speak to APEX -->
                 <LinearLayout
                     android:id="@+id/cardVoiceHero"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_btn_primary"
                     android:clickable="true"
@@ -227,7 +236,8 @@
                 <LinearLayout
                     android:id="@+id/qaLock"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -256,7 +266,8 @@
                 <LinearLayout
                     android:id="@+id/qaSleep"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginHorizontal="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -285,7 +296,8 @@
                 <LinearLayout
                     android:id="@+id/qaBrowser"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -323,7 +335,8 @@
                 <LinearLayout
                     android:id="@+id/qaFiles"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -352,7 +365,8 @@
                 <LinearLayout
                     android:id="@+id/qaDesktop"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginHorizontal="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -381,7 +395,8 @@
                 <LinearLayout
                     android:id="@+id/qaRestart"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -419,7 +434,8 @@
                 <LinearLayout
                     android:id="@+id/qaShutdown"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -448,7 +464,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashMacros"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginHorizontal="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -477,7 +494,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashPower"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="84dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -635,7 +653,7 @@
                             android:fontFamily="monospace"
                             android:text="BATTERY"
                             android:textColor="@color/apex_on_surface_variant"
-                            android:textSize="9sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:id="@+id/tvDashBattery"
@@ -663,7 +681,7 @@
                             android:fontFamily="monospace"
                             android:text="CPU"
                             android:textColor="@color/apex_on_surface_variant"
-                            android:textSize="9sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:id="@+id/tvDashCpu"
@@ -691,7 +709,7 @@
                             android:fontFamily="monospace"
                             android:text="RAM"
                             android:textColor="@color/apex_on_surface_variant"
-                            android:textSize="9sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:id="@+id/tvDashRam"
@@ -719,7 +737,7 @@
                             android:fontFamily="monospace"
                             android:text="TEMP"
                             android:textColor="@color/apex_on_surface_variant"
-                            android:textSize="9sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:id="@+id/tvDashTemp"
@@ -820,7 +838,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashLiveCamera"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="76dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -849,7 +868,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashLaptopHealth"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="76dp"
                     android:layout_marginHorizontal="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -878,7 +898,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashTerminal"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="76dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -915,7 +936,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashScanner"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="76dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -944,7 +966,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashManageDevice"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="76dp"
                     android:layout_marginHorizontal="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -973,7 +996,8 @@
                 <LinearLayout
                     android:id="@+id/btnDashCmdHistory"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="76dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"

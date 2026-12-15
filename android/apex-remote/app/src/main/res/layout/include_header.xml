@@ -33,12 +33,13 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
+            android:minWidth="0dp"
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
@@ -47,7 +48,8 @@
                     android:id="@+id/headerTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
                     android:text="APEX"
                     android:textColor="@color/apex_on_surface"
                     android:textSize="15sp"
@@ -65,16 +67,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:fontFamily="monospace"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:fontFamily="sans-serif-medium"
                     android:text="HOME"
                     android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="9sp"
+                    android:textSize="10sp"
                     android:visibility="gone" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/headerConnectionText"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"

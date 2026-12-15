@@ -53,6 +53,21 @@ class NetworkDiscovery(private val context: Context) {
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }
 
+    fun describeNetworkStatus(): String {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return "Unknown"
+        val net = cm.activeNetwork ?: return "Offline (No Network)"
+        val caps = cm.getNetworkCapabilities(net) ?: return "Offline (No Network)"
+        val hasNet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi Connected (LAN Ready)"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet Connected (LAN Ready)"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN Tunnel Active"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data (Relay Mode)"
+            hasNet -> "Online"
+            else -> "Offline (No Network)"
+        }
+    }
+
     fun getSubnetBroadcastAddresses(): List<InetAddress> {
         val out = mutableListOf<InetAddress>()
         runCatching {

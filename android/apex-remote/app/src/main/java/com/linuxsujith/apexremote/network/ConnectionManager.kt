@@ -123,6 +123,11 @@ class ConnectionManager(
         mainHandler.post { listener?.onConnectionStateChanged(state, detail) }
     }
 
+    fun setTransientState(state: ConnectionState, detail: String) {
+        if (connectionState == ConnectionState.CONNECTED && state != ConnectionState.CONNECTED) return
+        notifyState(state, detail)
+    }
+
     private fun getClient(cfg: PairedLaptopConfig): OkHttpClient {
         val current = httpClient
         if (current != null) return current
@@ -159,6 +164,9 @@ class ConnectionManager(
         }.onFailure { err ->
             val diag = ConnectionDiagnostics.classifyThrowable(err, hasNetwork = discovery.hasActiveNetwork())
             lastDiagnostic = diag
+            if (store.loadConfig() == null) {
+                notifyState(ConnectionState.CONNECTION_FAILED, diag.title)
+            }
         }
     }
 
@@ -221,6 +229,7 @@ class ConnectionManager(
             }
 
             onProgress?.invoke("Searching local network for APEX laptop...")
+            notifyState(ConnectionState.SEARCHING, "Searching for devices on LAN...")
             val discoveredList = discovery.discoverLaptopsOnLan(shortCode = code)
             val discovered = discoveredList.firstOrNull()
             if (discovered != null) {
@@ -270,6 +279,9 @@ class ConnectionManager(
                 hasRelay = manualRelayUrl.startsWith("wss://")
             )
             lastDiagnostic = diag
+            if (store.loadConfig() == null) {
+                notifyState(ConnectionState.CONNECTION_FAILED, diag.title)
+            }
         }
     }
 
@@ -330,6 +342,7 @@ class ConnectionManager(
         onProgress: ((String) -> Unit)? = null
     ): PairedLaptopConfig {
         val cleanHosts = hosts.map { it.trim() }.filter { it.isNotBlank() && !QrPayloadParser.isLoopbackOrUnspecified(it) }.distinct()
+        notifyState(ConnectionState.PAIRING, "Pairing with $laptopName...")
         val client = PinnedTlsClient.build(certSha256, spkiSha256, connectTimeoutSec = 5)
         val (_, devPubB64) = store.getOrCreateDeviceE2eeKeyPair()
         val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().ifBlank { "Android Phone" }
@@ -406,6 +419,7 @@ class ConnectionManager(
         val finalCreds: JSONObject = if (initialRes.optString("status") == "pending_approval") {
             val reqId = initialRes.getString("request_id")
             val pollSecret = initialRes.getString("poll_secret")
+            notifyState(ConnectionState.WAITING_FOR_APPROVAL, "Waiting for approval on $laptopName...")
             onProgress?.invoke("Waiting for approval on $laptopName...")
             pollForPairingApproval(
                 client = client,
@@ -715,6 +729,11 @@ class ConnectionManager(
         shouldRun.set(false)
         ws?.close(1000, "Client closing")
         ws = null
+        if (store.isPaired()) {
+            notifyState(ConnectionState.DISCONNECTED, "Disconnected")
+        } else {
+            notifyState(ConnectionState.NOT_PAIRED, "No devices connected")
+        }
     }
 
     fun reconnectNow() {
@@ -824,11 +843,22 @@ class ConnectionManager(
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 hostRotationIdx += 1
-                lastDiagnostic = ConnectionDiagnostics.classifyThrowable(t, discovery.hasActiveNetwork(), cfg.relayUrl.startsWith("wss://"))
+                val diag = ConnectionDiagnostics.classifyThrowable(t, discovery.hasActiveNetwork(), cfg.relayUrl.startsWith("wss://"))
+                lastDiagnostic = diag
                 if (connectionState == ConnectionState.CONNECTED) {
                     NotificationHelper.showConnectionEvent(context, store, connected = false, laptopName = cfg.laptopName, detail = t.javaClass.simpleName)
                 }
-                notifyState(ConnectionState.DISCONNECTED, "Offline (${lastDiagnostic?.title ?: t.javaClass.simpleName})")
+                val nextState = when (diag.code) {
+                    ConnectionDiagnostics.AUTHENTICATION_FAILURE,
+                    ConnectionDiagnostics.INVALID_PAIRING_TOKEN,
+                    ConnectionDiagnostics.EXPIRED_PAIRING_SESSION -> ConnectionState.CONNECTION_FAILED
+                    else -> if (!discovery.hasActiveNetwork() || diag.code == ConnectionDiagnostics.LAPTOP_SERVICE_UNAVAILABLE) {
+                        ConnectionState.DEVICE_UNAVAILABLE
+                    } else {
+                        ConnectionState.CONNECTION_FAILED
+                    }
+                }
+                notifyState(nextState, "${diag.title}")
                 scheduleReconnect()
             }
         })
@@ -881,6 +911,8 @@ class ConnectionManager(
                 } else if (tr == "lan_wss") {
                     transportMode = "LAN TLS"
                 }
+                val nowLabel = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+                store.saveLastConnectedAt(nowLabel)
                 notifyState(ConnectionState.CONNECTED, "Connected · $name ($transportMode)")
                 if (!wasConnected && !isAppInForeground) {
                     NotificationHelper.showConnectionEvent(context, store, connected = true, laptopName = name, detail = transportMode)

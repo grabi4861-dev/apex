@@ -22,4 +22,53 @@
         <item name="thumbTint">@color/apex_accent</item>
         <item name="trackTint">@color/apex_surface_container_highest</item>
     </style>
+
+    <!-- Consistent Stitch Typography System -->
+    <style name="ApexText.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/apex_on_surface</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ApexText.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/apex_on_surface</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ApexText.Section" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/apex_on_surface_variant</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ApexText.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">@color/apex_on_surface_variant</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ApexText.Badge" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ApexText.MonoValue" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/apex_on_surface</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
 </resources>

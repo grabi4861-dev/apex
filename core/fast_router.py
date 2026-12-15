@@ -214,14 +214,14 @@ def try_execute_local_fast_command(
         )
 
     # 5. Fast Web App Launch shortcuts ("Open my Gmail account", "Open YouTube", "Open WhatsApp")
-    elif low in ("open gmail", "open my gmail", "open my gmail account", "open gmail account", "gmail"):
+    elif low in ("open gmail", "open my gmail", "open my gmail account", "open gmail account", "gmail", "open email", "open my email", "check my email"):
         tool_name = "gmail_inspect_and_select"
         tool_args = {}
         intent_label = "open_gmail"
         spoken_formatter = lambda r: (
-            f"Opened Gmail ({(r.data or {}).get('selected_account') or 'browser'})."
+            f"Opened email ({(r.data or {}).get('selected_account') or 'browser'})."
             if r.success and (r.data or {}).get("opened", True)
-            else (r.error or "Could not open Gmail.")
+            else (r.error or "Could not open email.")
         )
     elif low in ("open youtube", "open my youtube", "launch youtube"):
         tool_name = "open_youtube"
@@ -274,10 +274,12 @@ def try_execute_local_fast_command(
             intent_label = f"open_chrome_profile:{pq}"
             spoken_formatter = _fmt_chrome_reply
         elif low_t in ("chrome", "google chrome", "browser", "web browser"):
+            os_fam = service.platform_adapter.capabilities.os_family
+            app_target = "Browser" if (low_t in ("browser", "web browser") and os_fam != "linux") else "Google Chrome"
             tool_name = "open_application"
-            tool_args = {"app_name": "Google Chrome"}
-            intent_label = "open_app:Google Chrome"
-            spoken_formatter = lambda r: _fmt_app_launch_reply("Google Chrome", r)
+            tool_args = {"app_name": app_target}
+            intent_label = f"open_app:{app_target}"
+            spoken_formatter = lambda r, n=app_target: _fmt_app_launch_reply(n, r)
         elif low_t in ("terminal", "command prompt", "console"):
             tool_name = "open_terminal"
             tool_args = {}
@@ -299,12 +301,19 @@ def try_execute_local_fast_command(
             intent_label = f"open_app:{canon}"
             spoken_formatter = lambda r, n=canon: _fmt_app_launch_reply(n, r)
         else:
-            from desktop.apps import find_application
+            os_fam = service.platform_adapter.capabilities.os_family
+            if os_fam == "linux":
+                from desktop.apps import find_application
 
-            found = find_application(target)
-            if not found.get("found"):
-                return None
-            best_name = str((found.get("best_match") or {}).get("name") or target)
+                found = find_application(target)
+                if not found.get("found"):
+                    return None
+                best_name = str((found.get("best_match") or {}).get("name") or target)
+            else:
+                hits = service.platform_adapter.list_installed_apps(query=target, limit=1)
+                if not hits:
+                    return None
+                best_name = str(hits[0].get("name") or target)
             tool_name = "open_application"
             tool_args = {"app_name": best_name}
             intent_label = f"open_app:{best_name}"

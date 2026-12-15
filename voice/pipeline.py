@@ -287,6 +287,35 @@ class VoiceAssistantService:
         self.wakeword.reset()
         return ok
 
+    def speak_startup_greeting(
+        self,
+        text: str,
+        *,
+        quiet_mode: bool = False,
+        voice_output_enabled: bool = True,
+    ) -> dict[str, object]:
+        """Speak the launch greeting once if voice output is enabled and quiet mode is off."""
+        if quiet_mode or not voice_output_enabled or self.tts.volume <= 0.0:
+            return {"ok": True, "spoken": False, "skipped": "quiet_or_muted"}
+        clean = (text or "").strip()
+        if not clean:
+            return {"ok": True, "spoken": False, "skipped": "empty"}
+        prev_state = self._state
+        self._record_spoken_text(clean)
+        ok = self.tts.speak(clean)
+        self._ignore_audio_until = time.monotonic() + 0.45
+        self._flush_queue_requested.set()
+        self._reset_buffers()
+        self.wakeword.reset()
+        if self._state == "SPEAKING":
+            self._set_state(prev_state)
+        if not ok:
+            err = self.tts.last_error or "Audio output is unavailable for startup greeting."
+            self.diagnostics.record("STARTUP_GREETING_TTS_UNAVAILABLE", err, level="WARNING")
+            return {"ok": False, "spoken": False, "error": err}
+        self.diagnostics.record("STARTUP_GREETING_SPOKEN", clean[:80])
+        return {"ok": True, "spoken": True}
+
     def _cue_wake_ready(self) -> None:
         """Play a non-intrusive ready chime (<150ms) so wake-only never talks over a follow-up command."""
         if self.use_chime_on_wake and self.tts.play_ready_chime():
@@ -574,6 +603,11 @@ class VoiceAssistantService:
                 self._set_state("MIC_DISCONNECTED")
                 self._stop_flag.wait(backoff_sec)
                 backoff_sec = min(5.0, backoff_sec * 1.8)
+                # Attempt clean audio-device recovery before next stream open
+                try:
+                    self.mic.ensure_valid_device()
+                except Exception:
+                    pass
             else:
                 backoff_sec = 0.5
 
@@ -609,6 +643,8 @@ class VoiceAssistantService:
                         self._flush_queue_requested.clear()
                         dc_blocker.reset()
                     data, _ = stream.read(block_sz)
+                    if time.monotonic() < self._ignore_audio_until or self.tts.interrupt.is_speaking():
+                        continue
                     mono = resample_to_mono_16k(data, stream_rate, DEFAULT_SAMPLE_RATE)
                     clean = dc_blocker.process(mono)
                     warmup += 1

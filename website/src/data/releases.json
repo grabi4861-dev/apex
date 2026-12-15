@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "releaseDate": "2026-12-15",
+  "developer": "LinuxSujith",
+  "platforms": {
+    "linux": {
+      "available": true,
+      "name": "APEX Desktop for Linux",
+      "packageType": "Debian Package (.deb)",
+      "architecture": "amd64 (Ubuntu 24.04, Kali Linux, Debian-based)",
+      "fileName": "apex-agent_1.0.0_amd64.deb",
+      "downloadPath": "/releases/apex-agent_1.0.0_amd64.deb",
+      "sizeBytes": 321074,
+      "sizeLabel": "313.5 KB",
+      "sha256": "dfef9fe7cb5bafed67e9ade28f2a48dad4040298221c5c32cd43307626a46825",
+      "installSteps": [
+        "sudo dpkg -i apex-agent_1.0.0_amd64.deb || sudo apt-get install -f -y",
+        "python3 -m venv /opt/apex/.venv && /opt/apex/.venv/bin/pip install -r /opt/apex/requirements.txt",
+        "apex"
+      ],
+      "releaseNotes": "Obsidian Titanium & Alabaster Ceramic cockpit redesign, async two-phase QR pairing + WSS relay, WebRTC/MJPEG live camera sharing, fast local voice routing, and OS Secret Service key storage."
+    },
+    "android": {
+      "available": true,
+      "name": "APEX Remote for Android",
+      "packageType": "Android APK (.apk)",
+      "architecture": "Android 8.0+ (API 26+) \u00b7 Release-Signed & Unit-Tested APK",
+      "fileName": "APEX-Remote-Android.apk",
+      "downloadPath": "/releases/APEX-Remote-Android.apk",
+      "sizeBytes": 69170429,
+      "sizeLabel": "65.97 MB",
+      "sha256": "8b8bf18d6ca4e2de3a60ff31b0f0fc57b937b077183b25d85942bb8d67c78eaa",
+      "installSteps": [
+        "Download APEX-Remote-Android.apk on your Android device (or adb install APEX-Remote-Android.apk)",
+        "Enable Install Unknown Apps if prompted by Android",
+        "Open APEX Remote, verify Android BiometricPrompt lock, enter your display name, and scan the laptop pairing QR"
+      ],
+      "releaseNotes": "Material 3 DayNight Obsidian Titanium & Alabaster Ceramic redesign, AndroidX BiometricPrompt launch lock, LAN multicast + WSS Relay QR pairing, Voice Remote, and Live Laptop Camera streaming."
+    },
+    "windows": {
+      "available": false,
+      "name": "APEX Desktop for Windows",
+      "packageType": "Inno Setup Script + PowerShell Builder (Source)",
+      "architecture": "Windows 10/11 x64",
+      "fileName": "packaging/windows/build_windows.ps1",
+      "downloadPath": null,
+      "sizeBytes": 0,
+      "sizeLabel": "Build on Windows host",
+      "sha256": null,
+      "installSteps": [
+        "Clone or copy the APEX source repository onto a Windows 10/11 x64 machine",
+        "Run .\\\\packaging\\\\windows\\\\build_windows.ps1 in PowerShell",
+        "Install using dist\\\\APEX-Setup-1.0.0-win64.exe (requires native Windows test)"
+      ],
+      "releaseNotes": "WindowsPlatformAdapter & Inno Setup script included; binary installer not published until built and tested on native Windows hardware."
+    },
+    "macos": {
+      "available": false,
+      "name": "APEX Desktop for macOS",
+      "packageType": "App Bundle / DMG Script (Source)",
+      "architecture": "Apple Silicon (arm64) & Intel (x86_64)",
+      "fileName": "packaging/macos/build_macos.sh",
+      "downloadPath": null,
+      "sizeBytes": 0,
+      "sizeLabel": "Build on macOS host",
+      "sha256": null,
+      "installSteps": [
+        "Clone or copy APEX on macOS with Python 3.11+ and Xcode CLI tools",
+        "Run bash packaging/macos/build_macos.sh",
+        "Grant Microphone, Accessibility, and Screen Recording permissions in System Settings"
+      ],
+      "releaseNotes": "MacOSPlatformAdapter & DMG packaging script included; signed DMG not published until built and tested on Apple hardware."
+    }
+  }
+}

@@ -79,12 +79,15 @@
                     android:textColorHint="@color/apex_on_surface_variant"
                     android:textSize="13sp" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnSendWol"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="46dp"
                     android:layout_marginTop="10dp"
-                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:background="@drawable/bg_status_pill"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Send Wake-on-LAN Magic Packet"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_surface"
@@ -119,36 +122,46 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnPowerLock"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:layout_marginTop="10dp"
-                    android:backgroundTint="@color/apex_surface_container_high"
+                    android:background="@drawable/bg_status_pill"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Lock Laptop Screen"
                     android:textAllCaps="false"
-                    android:textColor="@color/apex_on_surface" />
+                    android:textColor="@color/apex_on_surface"
+                    android:textStyle="bold" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnPowerRestart"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:layout_marginTop="8dp"
-                    android:backgroundTint="@color/apex_primary_container"
+                    android:background="@drawable/bg_pill_warning"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Restart Laptop (Biometric + Confirm)"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_warning"
                     android:textStyle="bold" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnPowerShutdown"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="46dp"
                     android:layout_marginTop="8dp"
-                    android:backgroundTint="@color/apex_accent"
+                    android:background="@drawable/bg_btn_danger"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Shut Down Laptop (Biometric + Confirm)"
                     android:textAllCaps="false"
-                    android:textColor="@color/apex_on_surface"
+                    android:textColor="@color/apex_error"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

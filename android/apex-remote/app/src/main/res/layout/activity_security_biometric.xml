@@ -285,12 +285,15 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnSystemEnrollBioSec"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="wrap_content"
+                android:minHeight="46dp"
                 android:layout_marginTop="14dp"
-                android:backgroundTint="@color/apex_surface_container_high"
+                android:background="@drawable/bg_status_pill"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
                 android:text="Android System Biometric Settings"
                 android:textAllCaps="false"
                 android:textColor="@color/apex_on_surface" />

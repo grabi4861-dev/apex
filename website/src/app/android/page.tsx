@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Bell, Camera, CheckCircle2, Download, Fingerprint, Mic, QrCode, Smartphone } from "lucide-react";
+import { InteractiveSurface, MotionReveal } from "@/components/MotionPrimitives";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
@@ -81,16 +82,20 @@ export default function AndroidPage() {
         </div>
 
         <section className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SCREENS.map((item) => {
+          {SCREENS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="apex-card rounded-2xl p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] text-[var(--apex-accent)]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 font-headline text-lg font-medium">{item.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--apex-ink-muted)]">{item.body}</p>
-              </div>
+              <MotionReveal key={item.title} delayMs={idx * 60}>
+                <InteractiveSurface className="h-full">
+                  <div className="apex-card h-full rounded-2xl p-6">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] text-[var(--apex-accent)]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h2 className="mt-4 font-headline text-lg font-medium">{item.title}</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--apex-ink-muted)]">{item.body}</p>
+                  </div>
+                </InteractiveSurface>
+              </MotionReveal>
             );
           })}
         </section>

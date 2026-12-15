@@ -120,7 +120,8 @@
                 <LinearLayout
                     android:id="@+id/btnOpenSecurityCenter"
                     android:layout_width="0dp"
-                    android:layout_height="68dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="68dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -128,7 +129,8 @@
                     android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
 
                     <ImageView
                         android:layout_width="22dp"
@@ -149,7 +151,8 @@
                 <LinearLayout
                     android:id="@+id/btnOpenAlertsHistory"
                     android:layout_width="0dp"
-                    android:layout_height="68dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="68dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
@@ -157,7 +160,8 @@
                     android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
 
                     <ImageView
                         android:layout_width="22dp"
@@ -218,11 +222,15 @@
                     android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnThemeDark"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="42dp"
                         android:layout_weight="1"
+                        app:cornerRadius="12dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:backgroundTint="@color/apex_accent"
                         android:text="Dark"
                         android:textAllCaps="false"
@@ -232,11 +240,15 @@
 
                     <View android:layout_width="6dp" android:layout_height="1dp" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnThemeLight"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="42dp"
                         android:layout_weight="1"
+                        app:cornerRadius="12dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:backgroundTint="@color/apex_surface_container_high"
                         android:text="Light"
                         android:textAllCaps="false"
@@ -246,11 +258,15 @@
 
                     <View android:layout_width="6dp" android:layout_height="1dp" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnThemeSystem"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="42dp"
                         android:layout_weight="1"
+                        app:cornerRadius="12dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:backgroundTint="@color/apex_surface_container_high"
                         android:text="System"
                         android:textAllCaps="false"
@@ -302,26 +318,32 @@
                     android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnManagePairing"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="44dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_status_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="10dp"
                         android:text="Manage Devices"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_surface"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnReconnectSettings"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="44dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_primary"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="10dp"
                         android:text="Reconnect"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_accent"
@@ -486,12 +508,15 @@
 
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/swQuietHours" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Quiet Hours (23:00 – 07:00, non-critical)" android:textColor="@color/apex_on_surface" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnSavePrefs"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_primary"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Save Alert Preferences to Laptop"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_accent"
@@ -529,12 +554,15 @@
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/swBiometricLock" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Require fingerprint / biometric unlock on launch" android:textColor="@color/apex_on_surface" />
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/swDevicePinFallback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Allow Android PIN / pattern / password fallback" android:textColor="@color/apex_on_surface_variant" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnManageSystemBiometrics"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_status_pill"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Android System Fingerprint Settings"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_on_surface" />
@@ -542,12 +570,15 @@
                 <TextView android:id="@+id/tvSecurityPin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:fontFamily="monospace" android:text="TLS Pin: --" android:textColor="@color/apex_on_surface_variant" android:textSize="11sp" />
                 <TextView android:id="@+id/tvFcmStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Push Transport: Local LAN WSS + Relay" android:textColor="@color/apex_on_surface_variant" android:textSize="12sp" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnUnpair"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="46dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_danger"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="Revoke Access &amp; Unpair Laptop"
                     android:textAllCaps="false"
                     android:textColor="@color/apex_error"

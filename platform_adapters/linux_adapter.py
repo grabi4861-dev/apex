@@ -9,7 +9,15 @@ from typing import Any
 from desktop.accessibility import get_accessible_windows, lock_screen
 from desktop.apps import close_application, launch_application, list_installed_applications
 from desktop.power import restart_system, shutdown_system, suspend_system
-from desktop.windows import focus_window, list_open_windows, minimize_all_windows
+from desktop.windows import (
+    focus_window,
+    list_open_windows,
+    maximize_window,
+    minimize_all_windows,
+    minimize_window,
+    restore_window,
+    switch_window,
+)
 from platform_adapters.base import PlatformAdapter, PlatformCapabilities
 from services.autostart import disable_autostart, enable_autostart, get_autostart_status
 from system.files import open_folder
@@ -44,6 +52,18 @@ class LinuxPlatformAdapter(PlatformAdapter):
 
     def focus_window(self, query: str) -> dict[str, Any]:
         return focus_window(query)
+
+    def minimize_window(self, query: str = "") -> dict[str, Any]:
+        return minimize_window(query)
+
+    def maximize_window(self, query: str = "") -> dict[str, Any]:
+        return maximize_window(query)
+
+    def restore_window(self, query: str = "") -> dict[str, Any]:
+        return restore_window(query)
+
+    def switch_window(self, target: str = "") -> dict[str, Any]:
+        return switch_window(target)
 
     def minimize_all_windows(self) -> dict[str, Any]:
         return minimize_all_windows()

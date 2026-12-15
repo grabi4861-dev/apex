@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, KeyRound, Mic, QrCode, ShieldCheck } from "lucide-react";
+import { MotionReveal } from "@/components/MotionPrimitives";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
@@ -60,36 +61,38 @@ export default function HowItWorksPage() {
         </div>
 
         <div className="mt-14 space-y-6">
-          {STAGES.map((s) => {
+          {STAGES.map((s, idx) => {
             const Icon = s.icon;
             return (
-              <div key={s.step} className="apex-card rounded-2xl p-6 sm:p-8">
-                <div className="flex flex-col gap-6 md:flex-row md:items-start">
-                  <div className="flex items-center gap-4">
-                    <span className="font-mono text-2xl font-semibold text-[var(--apex-accent)]">
-                      {s.step}
-                    </span>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] text-[var(--apex-accent)]">
-                      <Icon className="h-5 w-5" />
+              <MotionReveal key={s.step} delayMs={idx * 70}>
+                <div className="apex-card rounded-2xl p-6 sm:p-8">
+                  <div className="flex flex-col gap-6 md:flex-row md:items-start">
+                    <div className="flex items-center gap-4">
+                      <span className="font-mono text-2xl font-semibold text-[var(--apex-accent)]">
+                        {s.step}
+                      </span>
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] text-[var(--apex-accent)]">
+                        <Icon className="h-5 w-5" />
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex-1">
-                    <h2 className="font-headline text-xl font-medium">{s.title}</h2>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--apex-ink-muted)]">{s.body}</p>
-                    <div className="mt-4 flex flex-wrap gap-3">
-                      {s.bullets.map((b) => (
-                        <span
-                          key={b}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] px-3 py-1 text-xs text-[var(--apex-ink)]"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--apex-accent)]" />
-                          {b}
-                        </span>
-                      ))}
+                    <div className="flex-1">
+                      <h2 className="font-headline text-xl font-medium">{s.title}</h2>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[var(--apex-ink-muted)]">{s.body}</p>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        {s.bullets.map((b) => (
+                          <span
+                            key={b}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] px-3 py-1 text-xs text-[var(--apex-ink)]"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--apex-accent)]" />
+                            {b}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              </MotionReveal>
             );
           })}
         </div>

@@ -54,13 +54,15 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnToggleTorch"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
                 android:background="@drawable/bg_status_pill"
                 android:minWidth="0dp"
                 android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
                 android:text="Flash Off"
                 android:textAllCaps="false"
                 android:textColor="#20B5A5"
@@ -174,12 +176,15 @@
             android:textColor="@color/apex_on_surface_variant"
             android:textSize="12sp" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnOpenAppSettings"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
+            android:layout_height="wrap_content"
+            android:minHeight="46dp"
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_btn_primary"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
             android:text="Open Camera Permission Settings"
             android:textAllCaps="false"
             android:textColor="@color/apex_on_accent"
@@ -195,28 +200,33 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnManualPair"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginEnd="10dp"
             android:layout_weight="1"
             android:background="@drawable/bg_btn_primary"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
             android:text="Enter Code / IP Manually"
             android:textAllCaps="false"
             android:textColor="@color/apex_on_accent"
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnCloseScanner"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:background="@drawable/bg_btn_danger"
             android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
             android:text="Cancel"
             android:textAllCaps="false"
-            android:textColor="#FFB4AB"
+            android:textColor="@color/apex_error"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>

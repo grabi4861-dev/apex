@@ -19,10 +19,16 @@ import java.util.UUID
 
 enum class ConnectionState {
     NOT_PAIRED,
+    SEARCHING,
+    QR_SCANNING,
+    PAIRING,
+    WAITING_FOR_APPROVAL,
     CONNECTING,
     CONNECTED,
+    DISCONNECTED,
     RECONNECTING,
-    DISCONNECTED
+    CONNECTION_FAILED,
+    DEVICE_UNAVAILABLE
 }
 
 interface RemoteEventListener {
@@ -88,6 +94,16 @@ class ApexRemoteClient(private val context: Context) {
 
     fun discoverAnyLaptopOnLan(): DiscoveredLaptop? =
         discovery.discoverLaptopsOnLan().firstOrNull()
+
+    fun discoverAllLaptopsOnLan(): List<DiscoveredLaptop> =
+        discovery.discoverLaptopsOnLan()
+
+    fun networkStatusLabel(): String = discovery.describeNetworkStatus()
+
+    fun hasActiveNetwork(): Boolean = discovery.hasActiveNetwork()
+
+    fun setTransientState(state: ConnectionState, detail: String) =
+        manager.setTransientState(state, detail)
 
     fun discoverLaptopOnLan(expectedLaptopId: String, expectedCertSha256: String, expectedSpkiSha256: String = ""): Boolean =
         manager.discoverLaptopOnLan(expectedLaptopId, expectedCertSha256, expectedSpkiSha256)

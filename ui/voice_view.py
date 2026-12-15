@@ -101,6 +101,22 @@ class VoiceSettingsScreen(QWidget):
         self.wake_req_cb.toggled.connect(self._on_wake_req_toggled)
         p_layout.addWidget(self.wake_req_cb)
 
+        voice_out_pref = self.voice.conversation_service.db.get_state("voice_output_enabled")
+        self.voice_output_cb = QCheckBox("Speak startup greeting and voice replies aloud (TTS)")
+        self.voice_output_cb.setChecked(True if voice_out_pref is None else (voice_out_pref == "true"))
+        self.voice_output_cb.toggled.connect(
+            lambda c: self.voice.conversation_service.db.set_state("voice_output_enabled", "true" if c else "false")
+        )
+        p_layout.addWidget(self.voice_output_cb)
+
+        quiet_pref = self.voice.conversation_service.db.get_state("quiet_mode")
+        self.quiet_mode_cb = QCheckBox("Quiet mode (silence startup greeting and unsolicited spoken alerts)")
+        self.quiet_mode_cb.setChecked(quiet_pref == "true")
+        self.quiet_mode_cb.toggled.connect(
+            lambda c: self.voice.conversation_service.db.set_state("quiet_mode", "true" if c else "false")
+        )
+        p_layout.addWidget(self.quiet_mode_cb)
+
         wake_row = QHBoxLayout()
         self.wake_btn = QPushButton("Start Listening ('APEX')")
         self.wake_btn.setObjectName("PrimaryButton")

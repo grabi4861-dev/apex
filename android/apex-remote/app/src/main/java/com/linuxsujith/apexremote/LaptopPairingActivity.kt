@@ -2,8 +2,11 @@ package com.linuxsujith.apexremote
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -12,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.linuxsujith.apexremote.databinding.ActivityLaptopPairingBinding
 import com.linuxsujith.apexremote.network.ApexRemoteClient
 import com.linuxsujith.apexremote.network.ConnectionState
+import com.linuxsujith.apexremote.network.DiscoveredLaptop
 import com.linuxsujith.apexremote.network.RemoteEventListener
 import com.linuxsujith.apexremote.security.BiometricAuthHelper
 import com.linuxsujith.apexremote.storage.SecureConfigStore
@@ -24,6 +28,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
 
@@ -32,10 +39,19 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
     private lateinit var client: ApexRemoteClient
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+    private var uiOverrideState: ConnectionState? = null
+    private var uiOverrideDetail: String = ""
+
     private val qrLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { res ->
-        val raw = res.data?.getStringExtra(QrScannerActivity.EXTRA_QR_JSON) ?: return@registerForActivityResult
+        uiOverrideState = null
+        uiOverrideDetail = ""
+        val raw = res.data?.getStringExtra(QrScannerActivity.EXTRA_QR_JSON)
+        if (raw == null) {
+            renderDeviceInfo()
+            return@registerForActivityResult
+        }
         pairWithInput(raw)
     }
 
@@ -51,19 +67,31 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
         binding.btnBackPairing.setOnClickListener { finish() }
 
         binding.btnScanQr.setOnClickListener {
+            uiOverrideState = ConnectionState.QR_SCANNING
+            uiOverrideDetail = "QR scanning"
+            renderDeviceInfo()
             qrLauncher.launch(Intent(this, QrScannerActivity::class.java))
         }
         binding.btnEnterCode.setOnClickListener { promptManualCodeDialog() }
+        binding.btnSearchLan.setOnClickListener { searchLocalNetwork() }
         binding.btnReconnect.setOnClickListener {
+            uiOverrideState = null
+            uiOverrideDetail = ""
             client.reconnectNow()
-            Toast.makeText(this, "Reconnecting to laptop...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Reconnecting to workstation...", Toast.LENGTH_SHORT).show()
+            renderDeviceInfo()
         }
         binding.btnDisconnectPair.setOnClickListener {
+            uiOverrideState = null
+            uiOverrideDetail = ""
             client.stopConnecting()
             renderDeviceInfo()
-            Toast.makeText(this, "Disconnected active socket.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Disconnected active link.", Toast.LENGTH_SHORT).show()
         }
         binding.btnUnpair.setOnClickListener { confirmUnpair() }
+        binding.btnOpenFullHealth.setOnClickListener {
+            startActivity(Intent(this, LaptopHealthActivity::class.java))
+        }
 
         renderDeviceInfo()
         refreshWorkstationMeters()
@@ -73,6 +101,7 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
         super.onStart()
         client.setListener(this)
         renderDeviceInfo()
+        refreshWorkstationMeters()
     }
 
     override fun onDestroy() {
@@ -80,32 +109,116 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
         super.onDestroy()
     }
 
+    private fun effectiveState(): ConnectionState = uiOverrideState ?: client.connectionState
+
     private fun renderDeviceInfo() {
         val cfg = store.loadConfig()
-        updateStatePill(client.connectionState)
+        val state = effectiveState()
+        val netStatus = client.networkStatusLabel()
+        binding.tvNetworkTopBadge.text = if (client.hasActiveNetwork()) {
+            netStatus.substringBefore(" (")
+        } else {
+            "Offline"
+        }
+
+        updateStatePill(state)
+
         if (cfg == null) {
             binding.cardConnectedDevice.visibility = View.GONE
-            binding.tvHeroStatusTitle.text = "No Laptop Paired"
-            binding.tvHeroStatusSub.text = "Scan your laptop's QR code or enter the 6-digit pairing code below."
+            when (state) {
+                ConnectionState.SEARCHING -> {
+                    binding.tvHeroStatusTitle.text = "Searching for Devices"
+                    binding.tvHeroStatusSub.text = uiOverrideDetail.ifBlank {
+                        "Scanning local Wi-Fi and mDNS for APEX workstations..."
+                    }
+                }
+                ConnectionState.QR_SCANNING -> {
+                    binding.tvHeroStatusTitle.text = "QR Scanning"
+                    binding.tvHeroStatusSub.text = "Point your camera at the QR code shown in APEX Desktop."
+                }
+                ConnectionState.PAIRING -> {
+                    binding.tvHeroStatusTitle.text = "Pairing Device"
+                    binding.tvHeroStatusSub.text = uiOverrideDetail.ifBlank { "Negotiating pinned TLS pairing..." }
+                }
+                ConnectionState.WAITING_FOR_APPROVAL -> {
+                    binding.tvHeroStatusTitle.text = "Waiting for Approval"
+                    binding.tvHeroStatusSub.text = uiOverrideDetail.ifBlank { "Approve this phone on your workstation screen." }
+                }
+                ConnectionState.CONNECTION_FAILED -> {
+                    binding.tvHeroStatusTitle.text = "Connection Failed"
+                    binding.tvHeroStatusSub.text = uiOverrideDetail.ifBlank {
+                        client.lastDiagnostic?.formatSummary() ?: "Unable to complete workstation pairing."
+                    }
+                }
+                ConnectionState.DEVICE_UNAVAILABLE -> {
+                    binding.tvHeroStatusTitle.text = "Device Unavailable"
+                    binding.tvHeroStatusSub.text = uiOverrideDetail.ifBlank {
+                        "No reachable APEX workstation responded on the local network."
+                    }
+                }
+                else -> {
+                    binding.tvHeroStatusTitle.text = "No Devices Connected"
+                    binding.tvHeroStatusSub.text = "Scan your laptop's QR code, enter the 6-digit pairing code, or search your local network."
+                }
+            }
         } else {
             binding.cardConnectedDevice.visibility = View.VISIBLE
             binding.tvHeroStatusTitle.text = cfg.laptopName
-            val pinDisplay = (cfg.spkiSha256.ifBlank { cfg.certSha256 }).take(20)
+            val pinDisplay = (cfg.spkiSha256.ifBlank { cfg.certSha256 }).take(16)
             val diag = client.diagnoseCurrentConnection()
-            binding.tvHeroStatusSub.text = if (client.connectionState == ConnectionState.CONNECTED) {
-                "SPKI Pin: $pinDisplay... · ${client.transportMode}"
-            } else {
-                diag.formatSummary()
+
+            binding.tvHeroStatusSub.text = when (state) {
+                ConnectionState.CONNECTED -> "SPKI Pin: $pinDisplay... · ${client.transportMode}"
+                ConnectionState.SEARCHING -> uiOverrideDetail.ifBlank { "Searching for devices on LAN..." }
+                ConnectionState.QR_SCANNING -> "Scanning QR code to re-pair..."
+                ConnectionState.PAIRING -> uiOverrideDetail.ifBlank { "Pairing with workstation..." }
+                ConnectionState.WAITING_FOR_APPROVAL -> uiOverrideDetail.ifBlank { "Approve pairing on ${cfg.laptopName}..." }
+                ConnectionState.CONNECTING -> "Establishing encrypted session with ${cfg.laptopName}..."
+                ConnectionState.RECONNECTING -> "Reconnecting to ${cfg.laptopName}..."
+                ConnectionState.DISCONNECTED -> "Link disconnected manually. Tap Reconnect to resume."
+                ConnectionState.CONNECTION_FAILED,
+                ConnectionState.DEVICE_UNAVAILABLE -> diag.formatSummary()
+                ConnectionState.NOT_PAIRED -> "Not paired."
             }
+
             binding.tvPairDeviceName.text = cfg.laptopName
             val distro = store.getDistro()
-            binding.tvPairDistro.text = "Operating System: ${distro.ifBlank { "Desktop" }}"
-            val relayInfo = if (cfg.relayUrl.startsWith("wss://")) " · Relay E2EE Ready" else " · Local LAN TLS"
+            binding.tvPairDistro.text = "Operating System: ${distro.ifBlank { "Unavailable (sync to detect)" }}"
+            binding.tvPairConnectionVal.text = stateLabel(state)
+            binding.tvPairNetworkVal.text = netStatus
+            val lastConn = store.getLastConnectedAt()
+            binding.tvPairLastConnectedVal.text = when {
+                state == ConnectionState.CONNECTED -> lastConn.ifBlank { "Active now" }
+                lastConn.isNotBlank() -> lastConn
+                else -> "Never"
+            }
+
+            val relayInfo = if (cfg.relayUrl.startsWith("wss://")) " · Relay E2EE" else " · LAN TLS"
             val hostsLabel = cfg.hosts.ifEmpty { listOf(cfg.host) }.filter { it.isNotBlank() }.joinToString(", ")
             binding.tvPairEndpoint.text = "Hosts: ${hostsLabel.ifBlank { "Relay" }}:${cfg.httpsPort} (WSS ${cfg.wssPort})$relayInfo"
-            binding.tvPairExpiry.text = "Session Expires: ${cfg.sessionExpiresAt}"
-            store.getLastHealth()?.let { bindHealthMeters(it) }
+            binding.tvPairExpiry.text = "Session Expires: ${cfg.sessionExpiresAt.ifBlank { "Unavailable" }}"
+
+            val hasCachedHealth = store.getLastHealth()
+            if (hasCachedHealth != null) {
+                bindHealthMeters(hasCachedHealth)
+            } else {
+                resetMetersToUnavailable()
+            }
         }
+    }
+
+    private fun stateLabel(state: ConnectionState): String = when (state) {
+        ConnectionState.NOT_PAIRED -> "No devices connected"
+        ConnectionState.SEARCHING -> "Searching for devices"
+        ConnectionState.QR_SCANNING -> "QR scanning"
+        ConnectionState.PAIRING -> "Pairing"
+        ConnectionState.WAITING_FOR_APPROVAL -> "Waiting for approval"
+        ConnectionState.CONNECTING -> "Connecting"
+        ConnectionState.CONNECTED -> "Connected (${client.transportMode})"
+        ConnectionState.DISCONNECTED -> "Disconnected"
+        ConnectionState.RECONNECTING -> "Reconnecting"
+        ConnectionState.CONNECTION_FAILED -> "Connection failed"
+        ConnectionState.DEVICE_UNAVAILABLE -> "Device unavailable"
     }
 
     private fun refreshWorkstationMeters() {
@@ -113,69 +226,227 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
         uiScope.launch {
             val res = withContext(Dispatchers.IO) { client.fetchStatusSummary() }
             res.onSuccess { st ->
-                st.optJSONObject("health")?.let { h ->
-                    val label = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
-                    store.saveLastHealth(h, label)
-                    bindHealthMeters(h)
+                val health = st.optJSONObject("health")
+                if (health != null) {
+                    val distro = health.optString("distro", "")
+                    if (distro.isNotBlank()) store.saveDistro(distro)
+                    val label = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+                    store.saveLastHealth(health, SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date()))
+                    store.saveLastConnectedAt(label)
+                    renderDeviceInfo()
+                    bindHealthMeters(health)
                 }
             }
         }
     }
 
+    private fun resetMetersToUnavailable() {
+        binding.pbPairBattery.progress = 0
+        binding.tvPairBatteryVal.text = "Unavailable"
+        binding.pbPairCpu.progress = 0
+        binding.tvPairCpuVal.text = "Unavailable"
+        binding.pbPairRam.progress = 0
+        binding.tvPairRamVal.text = "Unavailable"
+        binding.pbPairStorage.progress = 0
+        binding.tvPairStorageVal.text = "Unavailable"
+        binding.pbPairTemp.progress = 0
+        binding.tvPairTempVal.text = "Unavailable"
+        binding.tvPairTempPill.text = "Temp --"
+    }
+
     private fun bindHealthMeters(h: JSONObject) {
         val bat = h.optJSONObject("battery")
-        val batPct = if (bat != null && bat.optBoolean("available", false)) bat.optDouble("percent", 0.0).toInt().coerceIn(0, 100) else 0
-        binding.pbPairBattery.progress = batPct
-        binding.tvPairBatteryVal.text = if (bat != null && bat.optBoolean("available", false)) "$batPct%" else "N/A"
+        if (bat != null && bat.optBoolean("available", false)) {
+            val batPct = bat.optDouble("percent", 0.0).toInt().coerceIn(0, 100)
+            val plugged = bat.optBoolean("power_plugged", false)
+            binding.pbPairBattery.progress = batPct
+            binding.tvPairBatteryVal.text = if (plugged) "$batPct% (AC)" else "$batPct%"
+        } else {
+            binding.pbPairBattery.progress = 0
+            binding.tvPairBatteryVal.text = "Unavailable"
+        }
 
-        val cpuPct = h.optJSONObject("cpu")?.optDouble("percent", 0.0)?.toInt()?.coerceIn(0, 100) ?: 0
-        binding.pbPairCpu.progress = cpuPct
-        binding.tvPairCpuVal.text = "$cpuPct%"
+        val cpu = h.optJSONObject("cpu")
+        if (cpu != null && cpu.has("percent")) {
+            val cpuPct = cpu.optDouble("percent", 0.0)
+            binding.pbPairCpu.progress = cpuPct.toInt().coerceIn(0, 100)
+            binding.tvPairCpuVal.text = String.format(Locale.US, "%.1f%%", cpuPct)
+        } else {
+            binding.pbPairCpu.progress = 0
+            binding.tvPairCpuVal.text = "Unavailable"
+        }
 
-        val memPct = h.optJSONObject("memory")?.optDouble("percent", 0.0)?.toInt()?.coerceIn(0, 100) ?: 0
-        binding.pbPairRam.progress = memPct
-        binding.tvPairRamVal.text = "$memPct%"
+        val mem = h.optJSONObject("memory")
+        if (mem != null && mem.has("percent")) {
+            val memPct = mem.optDouble("percent", 0.0)
+            val usedGb = mem.optDouble("used_gb", 0.0)
+            val totalGb = mem.optDouble("total_gb", 0.0)
+            binding.pbPairRam.progress = memPct.toInt().coerceIn(0, 100)
+            binding.tvPairRamVal.text = if (totalGb > 0.0) {
+                String.format(Locale.US, "%.1f%% (%.1f/%.1f GB)", memPct, usedGb, totalGb)
+            } else {
+                String.format(Locale.US, "%.1f%%", memPct)
+            }
+        } else {
+            binding.pbPairRam.progress = 0
+            binding.tvPairRamVal.text = "Unavailable"
+        }
 
         val disk = h.optJSONArray("storage")?.optJSONObject(0)
-        val diskPct = disk?.optDouble("percent", 0.0)?.toInt()?.coerceIn(0, 100) ?: 0
-        binding.pbPairStorage.progress = diskPct
-        binding.tvPairStorageVal.text = if (disk != null) "${disk.optDouble("free_gb", 0.0).toInt()} GB free ($diskPct%)" else "--"
+        if (disk != null) {
+            val diskPct = when {
+                disk.has("percent_used") -> disk.optDouble("percent_used", 0.0)
+                else -> disk.optDouble("percent", 0.0)
+            }
+            val freeGb = disk.optDouble("free_gb", 0.0)
+            binding.pbPairStorage.progress = diskPct.toInt().coerceIn(0, 100)
+            binding.tvPairStorageVal.text = String.format(Locale.US, "%.1f GB free (%.0f%% used)", freeGb, diskPct)
+        } else {
+            binding.pbPairStorage.progress = 0
+            binding.tvPairStorageVal.text = "Unavailable"
+        }
 
         val temp = h.optJSONObject("temperature")
-        binding.tvPairTempPill.text = if (temp != null && temp.optBoolean("available", false) && !temp.isNull("max_cpu_c")) {
-            "${temp.optDouble("max_cpu_c", 0.0).toInt()}°C"
-        } else "Temp N/A"
+        if (temp != null && temp.optBoolean("available", false) && !temp.isNull("max_cpu_c")) {
+            val maxC = temp.optDouble("max_cpu_c", 0.0)
+            binding.pbPairTemp.progress = maxC.toInt().coerceIn(0, 100)
+            binding.tvPairTempVal.text = String.format(Locale.US, "%.1f °C", maxC)
+            binding.tvPairTempPill.text = String.format(Locale.US, "%.0f °C", maxC)
+        } else {
+            binding.pbPairTemp.progress = 0
+            binding.tvPairTempVal.text = "Unavailable"
+            binding.tvPairTempPill.text = "Temp N/A"
+        }
     }
 
     private fun updateStatePill(state: ConnectionState) {
+        binding.tvPairingStatePill.text = stateLabel(state)
         when (state) {
             ConnectionState.CONNECTED -> {
-                binding.tvPairingStatePill.text = "Connected (${client.transportMode})"
                 binding.tvPairingStatePill.setBackgroundResource(R.drawable.bg_pill_green)
                 binding.tvPairingStatePill.setTextColor(ContextCompat.getColor(this, R.color.apex_success))
             }
-            ConnectionState.CONNECTING, ConnectionState.RECONNECTING -> {
-                binding.tvPairingStatePill.text = "Connecting"
+            ConnectionState.SEARCHING,
+            ConnectionState.QR_SCANNING,
+            ConnectionState.PAIRING,
+            ConnectionState.WAITING_FOR_APPROVAL,
+            ConnectionState.CONNECTING,
+            ConnectionState.RECONNECTING -> {
                 binding.tvPairingStatePill.setBackgroundResource(R.drawable.bg_pill_warning)
                 binding.tvPairingStatePill.setTextColor(ContextCompat.getColor(this, R.color.apex_warning))
             }
+            ConnectionState.CONNECTION_FAILED,
+            ConnectionState.DEVICE_UNAVAILABLE,
             ConnectionState.DISCONNECTED -> {
-                binding.tvPairingStatePill.text = "Offline"
                 binding.tvPairingStatePill.setBackgroundResource(R.drawable.bg_pill_error)
                 binding.tvPairingStatePill.setTextColor(ContextCompat.getColor(this, R.color.apex_error))
             }
             ConnectionState.NOT_PAIRED -> {
-                binding.tvPairingStatePill.text = "Not Paired"
                 binding.tvPairingStatePill.setBackgroundResource(R.drawable.bg_status_pill)
                 binding.tvPairingStatePill.setTextColor(ContextCompat.getColor(this, R.color.apex_on_surface_variant))
             }
         }
     }
 
+    private fun searchLocalNetwork() {
+        if (!client.hasActiveNetwork()) {
+            uiOverrideState = ConnectionState.DEVICE_UNAVAILABLE
+            uiOverrideDetail = "No active Wi-Fi network. Connect phone and laptop to the same Wi-Fi."
+            renderDeviceInfo()
+            return
+        }
+        uiOverrideState = ConnectionState.SEARCHING
+        uiOverrideDetail = "Broadcasting discovery probe on local network..."
+        binding.cardDiscoveredDevices.visibility = View.GONE
+        renderDeviceInfo()
+
+        uiScope.launch {
+            val found = withContext(Dispatchers.IO) { client.discoverAllLaptopsOnLan() }
+            if (found.isEmpty()) {
+                uiOverrideState = ConnectionState.DEVICE_UNAVAILABLE
+                uiOverrideDetail = "No APEX workstations discovered on this Wi-Fi network."
+                binding.cardDiscoveredDevices.visibility = View.GONE
+                renderDeviceInfo()
+            } else {
+                uiOverrideState = null
+                uiOverrideDetail = ""
+                renderDeviceInfo()
+                renderDiscoveredList(found)
+            }
+        }
+    }
+
+    private fun renderDiscoveredList(items: List<DiscoveredLaptop>) {
+        binding.cardDiscoveredDevices.visibility = View.VISIBLE
+        binding.llDiscoveredList.removeAllViews()
+        val pad = (12 * resources.displayMetrics.density).toInt()
+        for (item in items) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_card_inner)
+                setPadding(pad, pad, pad, pad)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (8 * resources.displayMetrics.density).toInt() }
+            }
+            val info = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val title = TextView(this).apply {
+                text = item.laptopName
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(context, R.color.apex_on_surface))
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+            val sub = TextView(this).apply {
+                text = "${item.host}:${item.httpsPort}"
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(context, R.color.apex_on_surface_variant))
+            }
+            info.addView(title)
+            info.addView(sub)
+
+            val pairBtn = TextView(this).apply {
+                text = "Pair"
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(context, R.color.apex_on_accent))
+                setBackgroundResource(R.drawable.bg_btn_primary)
+                setPadding(pad, (8 * resources.displayMetrics.density).toInt(), pad, (8 * resources.displayMetrics.density).toInt())
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setOnClickListener { promptPairDiscoveredDevice(item) }
+            }
+            row.addView(info)
+            row.addView(pairBtn)
+            binding.llDiscoveredList.addView(row)
+        }
+    }
+
+    private fun promptPairDiscoveredDevice(item: DiscoveredLaptop) {
+        val input = EditText(this).apply {
+            hint = "6-digit APX code from ${item.laptopName}"
+            setTextColor(ContextCompat.getColor(this@LaptopPairingActivity, R.color.apex_on_surface))
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Pair with ${item.laptopName}")
+            .setMessage("Enter the 6-digit APX pairing code shown on ${item.laptopName} (${item.host}:${item.httpsPort}):")
+            .setView(input)
+            .setPositiveButton("Pair") { _, _ ->
+                val code = input.text.toString().trim()
+                if (code.isNotBlank()) {
+                    pairWithInput(code, manualHost = item.host, manualPort = item.httpsPort, manualRelayUrl = item.relayUrl)
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun promptManualCodeDialog() {
         val pad = (18 * resources.displayMetrics.density).toInt()
-        val container = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
         }
         val codeInput = EditText(this).apply {
@@ -222,11 +493,23 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
         manualPort: Int = 8765,
         manualRelayUrl: String = ""
     ) {
-        binding.tvHeroStatusSub.text = "Connecting to laptop..."
+        uiOverrideState = ConnectionState.PAIRING
+        uiOverrideDetail = "Connecting to workstation..."
+        renderDeviceInfo()
+
         uiScope.launch {
             val res = withContext(Dispatchers.IO) {
                 val onProgress: (String) -> Unit = { msg ->
-                    runOnUiThread { binding.tvHeroStatusSub.text = msg }
+                    runOnUiThread {
+                        uiOverrideDetail = msg
+                        when {
+                            msg.contains("Searching", ignoreCase = true) -> uiOverrideState = ConnectionState.SEARCHING
+                            msg.contains("Waiting for approval", ignoreCase = true) || msg.contains("Approve", ignoreCase = true) ->
+                                uiOverrideState = ConnectionState.WAITING_FOR_APPROVAL
+                            else -> uiOverrideState = ConnectionState.PAIRING
+                        }
+                        renderDeviceInfo()
+                    }
                 }
                 if (raw.trim().startsWith("{")) {
                     client.pairWithQrJson(raw, onProgress = onProgress)
@@ -241,12 +524,18 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
                 }
             }
             res.onSuccess { cfg ->
+                uiOverrideState = null
+                uiOverrideDetail = ""
+                binding.cardDiscoveredDevices.visibility = View.GONE
                 Toast.makeText(this@LaptopPairingActivity, "Paired with ${cfg.laptopName}", Toast.LENGTH_SHORT).show()
                 client.startConnecting()
                 renderDeviceInfo()
+                refreshWorkstationMeters()
             }.onFailure { err ->
                 val summary = client.lastDiagnostic?.formatSummary() ?: "Pairing failed: ${err.message}"
-                binding.tvHeroStatusSub.text = summary
+                uiOverrideState = ConnectionState.CONNECTION_FAILED
+                uiOverrideDetail = summary
+                renderDeviceInfo()
                 Toast.makeText(this@LaptopPairingActivity, summary, Toast.LENGTH_LONG).show()
             }
         }
@@ -265,6 +554,8 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
                     .setPositiveButton("Unpair") { _, _ ->
                         uiScope.launch {
                             withContext(Dispatchers.IO) { client.unpairLaptop() }
+                            uiOverrideState = null
+                            uiOverrideDetail = ""
                             renderDeviceInfo()
                         }
                     }
@@ -275,7 +566,15 @@ class LaptopPairingActivity : AppCompatActivity(), RemoteEventListener {
         )
     }
 
-    override fun onConnectionStateChanged(state: ConnectionState, detail: String) = renderDeviceInfo()
+    override fun onConnectionStateChanged(state: ConnectionState, detail: String) {
+        if (state == ConnectionState.CONNECTED) {
+            uiOverrideState = null
+            uiOverrideDetail = ""
+            refreshWorkstationMeters()
+        }
+        renderDeviceInfo()
+    }
+
     override fun onCommandStatus(commandId: String, status: String, message: String) = Unit
     override fun onCommandResult(commandId: String, ok: Boolean, status: String, responseText: String, errorText: String?) = Unit
     override fun onConfirmationRequired(confirmId: String, commandId: String, action: String, level: Int, message: String) = Unit

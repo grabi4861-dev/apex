@@ -215,12 +215,15 @@
                         android:textColorHint="@color/apex_on_surface_variant"
                         android:textSize="14sp" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnOnboardContinue"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="52dp"
                         android:layout_marginTop="16dp"
                         android:background="@drawable/bg_btn_primary"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp"
                         android:text="Continue"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_accent"
@@ -273,36 +276,45 @@
                         android:textColor="@color/apex_on_surface_variant"
                         android:textSize="13sp" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnOnboardScanQr"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="52dp"
                         android:layout_marginTop="20dp"
                         android:background="@drawable/bg_btn_primary"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp"
                         android:text="Scan Laptop QR Code"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_accent"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnOnboardManualCode"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_status_pill"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="10dp"
                         android:text="Enter Pairing Code Manually"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_accent"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnOnboardSkip"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="44dp"
                         android:layout_marginTop="12dp"
                         android:background="@android:color/transparent"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="10dp"
                         android:text="Pair Later — Continue to Security"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_surface_variant"
@@ -371,24 +383,30 @@
                         android:textColor="@color/apex_on_surface_variant"
                         android:textSize="13sp" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnEnableBiometrics"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="52dp"
                         android:layout_marginTop="20dp"
                         android:background="@drawable/bg_btn_primary"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp"
                         android:text="Verify &amp; Enable Biometric Lock"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_accent"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnEnrollFingerprintSystem"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="46dp"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_status_pill"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="10dp"
                         android:text="Enroll Fingerprint in System Settings"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_accent"
@@ -396,12 +414,15 @@
                         android:textStyle="bold"
                         android:visibility="gone" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnFinishOnboarding"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="46dp"
                         android:layout_marginTop="10dp"
                         android:background="@android:color/transparent"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="10dp"
                         android:text="Finish &amp; Open Control Center"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_surface_variant"

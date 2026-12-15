@@ -114,7 +114,25 @@ export default function ParticleField({
     window.addEventListener("resize", onResize);
 
     let rafId = 0;
+    let isVisible = true;
+    let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+    const onVisibility = () => {
+      isTabVisible = !document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const draw = (t: number) => {
+      if (!reducedMotion) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+      if (!isVisible || !isTabVisible) return;
       ctx.clearRect(0, 0, width, height);
       const centerX = width * 0.5;
       const centerY = height * 0.5;
@@ -157,14 +175,13 @@ export default function ParticleField({
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(draw);
-      }
     };
 
     draw(0);
     return () => {
       window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       parentEl?.removeEventListener("mousemove", onMove);
       parentEl?.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("resize", onResize);

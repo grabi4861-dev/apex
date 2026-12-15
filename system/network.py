@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import platform
 import shutil
 import socket
 import subprocess
@@ -66,7 +67,8 @@ def run_ping(host: str, count: int = 3) -> dict[str, Any]:
     if not clean_host:
         return {"ok": False, "error": "Invalid host"}
     c = max(1, min(5, int(count)))
-    res = TerminalExecutor().run_validated(f"ping -c {c} {clean_host}", timeout=15)
+    flag = "-n" if platform.system().lower().startswith("win") else "-c"
+    res = TerminalExecutor().run_validated(f"ping {flag} {c} {clean_host}", timeout=15)
     return {"ok": res.returncode == 0, "stdout": res.stdout, "stderr": res.stderr}
 
 
@@ -106,7 +108,20 @@ def fetch_weather_open_meteo(city: str = "Bengaluru") -> dict[str, Any]:
 
 
 def check_wifi_status() -> dict[str, Any]:
-    """Check Wi-Fi connection status via nmcli and network interface telemetry."""
+    """Check Wi-Fi connection status across Linux (nmcli), Windows (netsh), and macOS (networksetup)."""
+    sys_name = platform.system().lower()
+    if sys_name.startswith("win") and shutil.which("netsh"):
+        proc = subprocess.run(["netsh", "wlan", "show", "interfaces"], capture_output=True, text=True, timeout=4, check=False)
+        if proc.returncode == 0:
+            lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+            connected = any("state" in ln.lower() and "connected" in ln.lower() and "disconnected" not in ln.lower() for ln in lines)
+            return {"connected": connected, "summary": "; ".join(lines[:4]) or "Wi-Fi checked"}
+    if sys_name == "darwin" and shutil.which("networksetup"):
+        proc = subprocess.run(["networksetup", "-getairportnetwork", "en0"], capture_output=True, text=True, timeout=4, check=False)
+        if proc.returncode == 0:
+            out = proc.stdout.strip()
+            connected = "not associated" not in out.lower()
+            return {"connected": connected, "summary": out}
     if shutil.which("nmcli"):
         proc = subprocess.run(
             ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device", "status"],

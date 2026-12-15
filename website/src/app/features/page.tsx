@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Cpu, Lock, Mic, Monitor, Shield, Smartphone, Terminal, Volume2 } from "lucide-react";
 import CapabilityShowcase from "@/components/CapabilityShowcase";
+import { InteractiveSurface, MotionReveal } from "@/components/MotionPrimitives";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
@@ -69,21 +70,25 @@ export default function FeaturesPage() {
         </div>
 
         <section className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {CORE_PILLARS.map((item) => {
+          {CORE_PILLARS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="apex-card flex flex-col rounded-2xl p-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] text-[var(--apex-accent)]">
-                    <Icon className="h-5 w-5" />
+              <MotionReveal key={item.title} delayMs={idx * 60}>
+                <InteractiveSurface className="h-full">
+                  <div className="apex-card flex h-full flex-col rounded-2xl p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--apex-border)] bg-[var(--apex-bg-elevated)] text-[var(--apex-accent)]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--apex-ink-subtle)]">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <h2 className="mt-5 font-headline text-lg font-medium">{item.title}</h2>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--apex-ink-muted)]">{item.body}</p>
                   </div>
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--apex-ink-subtle)]">
-                    {item.tag}
-                  </span>
-                </div>
-                <h2 className="mt-5 font-headline text-lg font-medium">{item.title}</h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--apex-ink-muted)]">{item.body}</p>
-              </div>
+                </InteractiveSurface>
+              </MotionReveal>
             );
           })}
         </section>

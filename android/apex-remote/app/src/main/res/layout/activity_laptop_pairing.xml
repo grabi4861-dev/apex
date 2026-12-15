@@ -6,13 +6,15 @@
     android:background="@color/apex_surface"
     android:orientation="vertical">
 
-    <!-- Stitch Top Bar -->
+    <!-- Top Navigation Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="wrap_content"
+        android:minHeight="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp">
 
         <ImageButton
             android:id="@+id/btnBackPairing"
@@ -26,28 +28,33 @@
             app:tint="@color/apex_on_surface" />
 
         <TextView
+            style="@style/ApexText.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Connected Devices"
-            android:textColor="@color/apex_on_surface"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Connected Devices" />
 
         <TextView
-            android:id="@+id/tvPairingStatePill"
+            android:id="@+id/tvNetworkTopBadge"
+            style="@style/ApexText.Badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_status_pill"
-            android:fontFamily="monospace"
-            android:paddingHorizontal="11dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
             android:paddingVertical="5dp"
-            android:text="Not Paired"
-            android:textColor="@color/apex_on_surface_variant"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:text="Wi-Fi"
+            android:textColor="@color/apex_on_surface_variant" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/apex_outline_variant" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -60,7 +67,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="18dp"
-            android:paddingTop="8dp"
+            android:paddingTop="12dp"
             android:paddingBottom="24dp">
 
             <!-- Hero Status Card -->
@@ -86,28 +93,67 @@
                 </FrameLayout>
 
                 <TextView
-                    android:id="@+id/tvHeroStatusTitle"
+                    android:id="@+id/tvPairingStatePill"
+                    style="@style/ApexText.Badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Secure Workstation Bridge"
-                    android:textColor="@color/apex_on_surface"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
+                    android:background="@drawable/bg_status_pill"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="No devices connected"
+                    android:textColor="@color/apex_on_surface_variant" />
+
+                <TextView
+                    android:id="@+id/tvHeroStatusTitle"
+                    style="@style/ApexText.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="No Devices Connected"
+                    android:textSize="20sp" />
 
                 <TextView
                     android:id="@+id/tvHeroStatusSub"
+                    style="@style/ApexText.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:lineSpacingExtra="3dp"
-                    android:text="TLS ECDSA-256 certificate pinning + bearer authentication"
-                    android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="12sp" />
+                    android:text="Scan your laptop's QR code, enter a pairing code, or search your local network." />
             </LinearLayout>
 
-            <!-- Connected Workstation Card with Live Telemetry Progress Bars -->
+            <!-- Discovered LAN Devices Card (shown when searching/found) -->
+            <LinearLayout
+                android:id="@+id/cardDiscoveredDevices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="18dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/ApexText.Section"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DISCOVERED ON LOCAL NETWORK"
+                    android:textColor="@color/apex_accent" />
+
+                <LinearLayout
+                    android:id="@+id/llDiscoveredList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Connected Workstation Card with Complete Telemetry -->
             <LinearLayout
                 android:id="@+id/cardConnectedDevice"
                 android:layout_width="match_parent"
@@ -124,73 +170,47 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        style="@style/ApexText.Section"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="monospace"
-                        android:letterSpacing="0.12"
                         android:text="PAIRED WORKSTATION"
-                        android:textColor="@color/apex_accent"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/apex_accent" />
 
                     <TextView
                         android:id="@+id/tvPairTempPill"
+                        style="@style/ApexText.Badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_status_pill"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="9dp"
-                        android:paddingVertical="3dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
                         android:text="Temp --"
-                        android:textColor="@color/apex_on_surface_variant"
-                        android:textSize="10sp" />
+                        android:textColor="@color/apex_on_surface_variant" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPairDeviceName"
-                    android:layout_width="wrap_content"
+                    style="@style/ApexText.Title"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:text="--"
-                    android:textColor="@color/apex_on_surface"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textSize="19sp" />
 
                 <TextView
                     android:id="@+id/tvPairDistro"
-                    android:layout_width="wrap_content"
+                    style="@style/ApexText.Body"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Operating System: --"
-                    android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="4dp"
+                    android:text="Operating System: --" />
 
-                <TextView
-                    android:id="@+id/tvPairEndpoint"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="monospace"
-                    android:text="Hosts: --"
-                    android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/tvPairExpiry"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="monospace"
-                    android:text="Session Expires: --"
-                    android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="11sp" />
-
-                <!-- Real-Time Hardware Meters -->
+                <!-- Structured Device Metadata Grid -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:background="@drawable/bg_card_inner"
                     android:orientation="vertical"
                     android:padding="12dp">
@@ -199,124 +219,373 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:text="BATTERY" android:textColor="@color/apex_on_surface_variant" android:textSize="10sp" />
-                        <TextView android:id="@+id/tvPairBatteryVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--" android:textColor="@color/apex_on_surface" android:textSize="10sp" android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:text="CONNECTION" />
+
+                        <TextView
+                            android:id="@+id/tvPairConnectionVal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.3"
+                            android:gravity="end"
+                            android:text="--"
+                            android:textColor="@color/apex_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
-                    <ProgressBar android:id="@+id/pbPairBattery" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="4dp" android:max="100" android:progress="0" android:progressTint="@color/apex_success" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:text="CPU LOAD" android:textColor="@color/apex_on_surface_variant" android:textSize="10sp" />
-                        <TextView android:id="@+id/tvPairCpuVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--" android:textColor="@color/apex_on_surface" android:textSize="10sp" android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:text="NETWORK" />
+
+                        <TextView
+                            android:id="@+id/tvPairNetworkVal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.3"
+                            android:gravity="end"
+                            android:text="--"
+                            android:textColor="@color/apex_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
-                    <ProgressBar android:id="@+id/pbPairCpu" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="4dp" android:max="100" android:progress="0" android:progressTint="@color/apex_accent" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:text="MEMORY (RAM)" android:textColor="@color/apex_on_surface_variant" android:textSize="10sp" />
-                        <TextView android:id="@+id/tvPairRamVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--" android:textColor="@color/apex_on_surface" android:textSize="10sp" android:textStyle="bold" />
-                    </LinearLayout>
-                    <ProgressBar android:id="@+id/pbPairRam" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="4dp" android:max="100" android:progress="0" android:progressTint="@color/apex_accent_soft" />
 
-                    <LinearLayout
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:text="LAST CONNECTED" />
+
+                        <TextView
+                            android:id="@+id/tvPairLastConnectedVal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.3"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:text="Never"
+                            android:textColor="@color/apex_on_surface"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvPairEndpoint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:text="STORAGE" android:textColor="@color/apex_on_surface_variant" android:textSize="10sp" />
-                        <TextView android:id="@+id/tvPairStorageVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--" android:textColor="@color/apex_on_surface" android:textSize="10sp" android:textStyle="bold" />
-                    </LinearLayout>
-                    <ProgressBar android:id="@+id/pbPairStorage" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="4dp" android:max="100" android:progress="0" android:progressTint="@color/apex_gold" />
+                        android:fontFamily="monospace"
+                        android:text="Hosts: --"
+                        android:textColor="@color/apex_on_surface_variant"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvPairExpiry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="monospace"
+                        android:text="Session Expires: --"
+                        android:textColor="@color/apex_on_surface_variant"
+                        android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- Action Controls: Reconnect / Disconnect / Unpair -->
+                <!-- Real-Time Hardware Meters -->
+                <LinearLayout
+                    android:id="@+id/cardMetersWrap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card_inner"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="BATTERY" />
+
+                        <TextView
+                            android:id="@+id/tvPairBatteryVal"
+                            style="@style/ApexText.MonoValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbPairBattery"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="5dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@color/apex_success" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="CPU LOAD" />
+
+                        <TextView
+                            android:id="@+id/tvPairCpuVal"
+                            style="@style/ApexText.MonoValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbPairCpu"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="5dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@color/apex_accent" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="MEMORY (RAM)" />
+
+                        <TextView
+                            android:id="@+id/tvPairRamVal"
+                            style="@style/ApexText.MonoValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbPairRam"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="5dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@color/apex_accent_soft" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="STORAGE" />
+
+                        <TextView
+                            android:id="@+id/tvPairStorageVal"
+                            style="@style/ApexText.MonoValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbPairStorage"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="5dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@color/apex_gold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/ApexText.Section"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="TEMPERATURE" />
+
+                        <TextView
+                            android:id="@+id/tvPairTempVal"
+                            style="@style/ApexText.MonoValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbPairTemp"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="5dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@color/apex_warning" />
+                </LinearLayout>
+
+                <!-- Action Controls: Reconnect / Disconnect / Remove -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnReconnect"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_primary"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="44dp"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="10dp"
                         android:text="Reconnect"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_accent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnDisconnectPair"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_status_pill"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="44dp"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="10dp"
                         android:text="Disconnect"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_on_surface"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnUnpair"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_danger"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="44dp"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="10dp"
                         android:text="Remove"
                         android:textAllCaps="false"
                         android:textColor="@color/apex_error"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnOpenFullHealth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_status_pill"
+                    android:minHeight="42dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="9dp"
+                    android:text="Open Detailed System Health &amp; Telemetry"
+                    android:textAllCaps="false"
+                    android:textColor="@color/apex_accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Pair New Laptop Actions -->
             <TextView
+                style="@style/ApexText.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.12"
-                android:text="ADD OR RE-PAIR WORKSTATION"
-                android:textColor="@color/apex_on_surface_variant"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:text="ADD OR RE-PAIR WORKSTATION" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:id="@+id/btnScanQr"
                     android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
+                    android:minHeight="94dp"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <ImageView
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:src="@drawable/ic_qr_code"
                         app:tint="@color/apex_accent" />
 
@@ -324,7 +593,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Scan QR Code"
+                        android:gravity="center"
+                        android:text="Scan QR"
                         android:textColor="@color/apex_on_surface"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -333,19 +603,20 @@
                 <LinearLayout
                     android:id="@+id/btnEnterCode"
                     android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
+                    android:minHeight="94dp"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <ImageView
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:src="@drawable/ic_pin_code"
                         app:tint="@color/apex_on_surface" />
 
@@ -353,7 +624,39 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Pairing Code / IP"
+                        android:gravity="center"
+                        android:text="Code / IP"
+                        android:textColor="@color/apex_on_surface"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnSearchLan"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="94dp"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_refresh"
+                        app:tint="@color/apex_accent_soft" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="Search LAN"
                         android:textColor="@color/apex_on_surface"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -370,22 +673,17 @@
                 android:padding="16dp">
 
                 <TextView
+                    style="@style/ApexText.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:letterSpacing="0.12"
-                    android:text="UNIVERSAL PAIRING PROTOCOL"
-                    android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="10sp" />
+                    android:text="UNIVERSAL PAIRING PROTOCOL" />
 
                 <TextView
+                    style="@style/ApexText.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:lineSpacingExtra="4dp"
-                    android:text="1. Open APEX Desktop -> Connect Android Device to display a 120-second QR payload &amp; APX code.\n2. Scan QR (supports LAN Wi-Fi TLS or Remote WSS E2EE Relay).\n3. Confirm device approval on your workstation."
-                    android:textColor="@color/apex_on_surface_variant"
-                    android:textSize="12sp" />
+                    android:text="1. Open APEX Desktop and select Connect Android Device to generate a 120-second QR code and 6-digit APX pairing code.\n2. Scan the QR code or tap Search LAN / Code &amp; IP.\n3. Approve the device on your workstation to establish an encrypted link." />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

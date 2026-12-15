@@ -19,8 +19,8 @@ __pycache__/
 .ruff_cache/
 
 # Local SQLite databases, logs, temp attachments
-data/
-logs/
+/data/
+/logs/
 *.db
 *.sqlite
 *.sqlite3

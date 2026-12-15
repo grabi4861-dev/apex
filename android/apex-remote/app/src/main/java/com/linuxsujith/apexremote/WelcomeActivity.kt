@@ -29,7 +29,7 @@ class WelcomeActivity : AppCompatActivity() {
         val store = SecureConfigStore(this)
         val userName = store.getUserDisplayName().trim()
         val baseGreeting = computeTimeGreeting(now)
-        binding.tvGreeting.text = if (userName.isNotEmpty()) "$baseGreeting, ${userName.uppercase(Locale.getDefault())}" else baseGreeting
+        binding.tvGreeting.text = if (userName.isNotEmpty()) "${baseGreeting.removeSuffix(".")}, $userName." else baseGreeting
         val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
         binding.tvLocalTime.text = "LOCAL TIME · ${now.format(timeFmt)}"
 
@@ -79,15 +79,26 @@ class WelcomeActivity : AppCompatActivity() {
                 binding.welcomeConnText.setTextColor(ContextCompat.getColor(this, R.color.apex_success))
                 binding.welcomeConnText.text = "Connected"
             }
-            ConnectionState.CONNECTING, ConnectionState.RECONNECTING -> {
+            ConnectionState.SEARCHING,
+            ConnectionState.QR_SCANNING,
+            ConnectionState.PAIRING,
+            ConnectionState.WAITING_FOR_APPROVAL,
+            ConnectionState.CONNECTING,
+            ConnectionState.RECONNECTING -> {
                 binding.welcomeConnDot.setBackgroundResource(R.drawable.bg_pill_warning)
                 binding.welcomeConnText.setTextColor(ContextCompat.getColor(this, R.color.apex_warning))
                 binding.welcomeConnText.text = "Connecting..."
             }
-            ConnectionState.DISCONNECTED -> {
+            ConnectionState.DISCONNECTED,
+            ConnectionState.CONNECTION_FAILED,
+            ConnectionState.DEVICE_UNAVAILABLE -> {
                 binding.welcomeConnDot.setBackgroundResource(R.drawable.bg_pill_red)
-                binding.welcomeConnText.setTextColor(ContextCompat.getColor(this, R.color.apex_accent_soft))
-                binding.welcomeConnText.text = if (laptopName.isNotBlank()) "Offline" else "Disconnected"
+                binding.welcomeConnText.setTextColor(ContextCompat.getColor(this, R.color.apex_error))
+                binding.welcomeConnText.text = when {
+                    state == ConnectionState.DEVICE_UNAVAILABLE -> "Unavailable"
+                    laptopName.isNotBlank() -> "Offline"
+                    else -> "Disconnected"
+                }
             }
             ConnectionState.NOT_PAIRED -> {
                 binding.welcomeConnDot.setBackgroundResource(R.drawable.bg_pill_red)

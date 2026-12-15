@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -31,8 +32,9 @@ def press_hotkey(keys: list[str]) -> dict[str, Any]:
     clean_keys = [str(k).strip().lower() for k in keys if str(k).strip()][:5]
     if not clean_keys:
         return {"pressed": False, "error": "No keys provided"}
-    # Map 'super' to PyAutoGUI's 'winleft' on Linux
-    mapped = ["winleft" if k in ("super", "meta", "win") else k for k in clean_keys]
+    # Map 'super' to macOS 'command' or Windows/Linux 'winleft'
+    super_key = "command" if sys.platform == "darwin" else "winleft"
+    mapped = [super_key if k in ("super", "meta", "win") else k for k in clean_keys]
     if len(mapped) == 1:
         pyautogui.press(mapped[0])
     else:

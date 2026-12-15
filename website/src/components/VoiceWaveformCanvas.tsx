@@ -41,7 +41,25 @@ export default function VoiceWaveformCanvas({
     ];
 
     let rafId = 0;
+    let isVisible = true;
+    let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+    const onVisibility = () => {
+      isTabVisible = !document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const drawVoice = () => {
+      if (!reducedMotion) {
+        rafId = window.requestAnimationFrame(drawVoice);
+      }
+      if (!isVisible || !isTabVisible) return;
       ctx.clearRect(0, 0, vw, vh);
       if (!reducedMotion) phase += 0.045;
 
@@ -57,16 +75,14 @@ export default function VoiceWaveformCanvas({
         }
         ctx.stroke();
       }
-
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(drawVoice);
-      }
     };
 
     drawVoice();
 
     return () => {
       window.removeEventListener("resize", resizeVoice);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [reducedMotion]);

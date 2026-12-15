@@ -150,19 +150,36 @@ class MainActivity : AppCompatActivity(), RemoteEventListener {
                 binding.tvHeroLaptopPill.setTextColor(ContextCompat.getColor(this, R.color.apex_success))
                 binding.tvHeroTransportPill.text = client.transportMode
             }
-            ConnectionState.CONNECTING, ConnectionState.RECONNECTING -> {
+            ConnectionState.SEARCHING,
+            ConnectionState.QR_SCANNING,
+            ConnectionState.PAIRING,
+            ConnectionState.WAITING_FOR_APPROVAL,
+            ConnectionState.CONNECTING,
+            ConnectionState.RECONNECTING -> {
                 binding.apexOrbView.isConnected = false
                 binding.apexOrbView.isConnecting = true
-                binding.tvHeroTitle.text = "CONNECTING LINK"
+                binding.tvHeroTitle.text = when (state) {
+                    ConnectionState.WAITING_FOR_APPROVAL -> "APPROVE ON LAPTOP"
+                    ConnectionState.SEARCHING -> "SEARCHING DEVICES"
+                    ConnectionState.PAIRING -> "PAIRING WORKSTATION"
+                    ConnectionState.RECONNECTING -> "RECONNECTING LINK"
+                    else -> "CONNECTING LINK"
+                }
                 binding.tvHeroLaptopPill.text = "$host · Linking"
                 binding.tvHeroLaptopPill.setTextColor(ContextCompat.getColor(this, R.color.apex_warning))
                 binding.tvHeroTransportPill.text = client.transportMode.ifBlank { "TLS Handshake" }
             }
-            ConnectionState.DISCONNECTED -> {
+            ConnectionState.DISCONNECTED,
+            ConnectionState.CONNECTION_FAILED,
+            ConnectionState.DEVICE_UNAVAILABLE -> {
                 binding.apexOrbView.isConnected = false
                 binding.apexOrbView.isConnecting = false
-                binding.tvHeroTitle.text = "LAPTOP OFFLINE"
-                binding.tvHeroLaptopPill.text = "$host · Offline"
+                binding.tvHeroTitle.text = when (state) {
+                    ConnectionState.CONNECTION_FAILED -> "CONNECTION FAILED"
+                    ConnectionState.DEVICE_UNAVAILABLE -> "DEVICE UNAVAILABLE"
+                    else -> "LAPTOP OFFLINE"
+                }
+                binding.tvHeroLaptopPill.text = if (state == ConnectionState.DEVICE_UNAVAILABLE) "$host · Unavailable" else "$host · Offline"
                 binding.tvHeroLaptopPill.setTextColor(ContextCompat.getColor(this, R.color.apex_error))
                 binding.tvHeroTransportPill.text = "Awaiting Link"
             }
@@ -292,7 +309,9 @@ class MainActivity : AppCompatActivity(), RemoteEventListener {
                     val distro = health.optString("distro", "")
                     if (distro.isNotBlank()) store.saveDistro(distro)
                     val nowLabel = java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(java.util.Date())
+                    val fullLabel = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(java.util.Date())
                     store.saveLastHealth(health, nowLabel)
+                    store.saveLastConnectedAt(fullLabel)
                     bindHealthTelemetry(health, nowLabel, camActive)
                 }
             }.onFailure {

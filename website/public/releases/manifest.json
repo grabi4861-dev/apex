@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "releaseDate": "2026-12-14",
+  "releaseDate": "2026-12-15",
   "developer": "LinuxSujith",
   "platforms": {
     "linux": {
@@ -10,9 +10,9 @@
       "architecture": "amd64 (Ubuntu 24.04, Kali Linux, Debian-based)",
       "fileName": "apex-agent_1.0.0_amd64.deb",
       "downloadPath": "/releases/apex-agent_1.0.0_amd64.deb",
-      "sizeBytes": 302072,
-      "sizeLabel": "295.0 KB",
-      "sha256": "a79cc41679975371717a5e64598988ad70513cfa84964755150d8a51d9addc79",
+      "sizeBytes": 321074,
+      "sizeLabel": "313.5 KB",
+      "sha256": "dfef9fe7cb5bafed67e9ade28f2a48dad4040298221c5c32cd43307626a46825",
       "installSteps": [
         "sudo dpkg -i apex-agent_1.0.0_amd64.deb || sudo apt-get install -f -y",
         "python3 -m venv /opt/apex/.venv && /opt/apex/.venv/bin/pip install -r /opt/apex/requirements.txt",
@@ -27,9 +27,9 @@
       "architecture": "Android 8.0+ (API 26+) \u00b7 Release-Signed & Unit-Tested APK",
       "fileName": "APEX-Remote-Android.apk",
       "downloadPath": "/releases/APEX-Remote-Android.apk",
-      "sizeBytes": 69167533,
-      "sizeLabel": "65.96 MB",
-      "sha256": "4abc7794f2712e186113044d44a4e1f1f0c01cfaf821bd9902de5756a174124e",
+      "sizeBytes": 69170429,
+      "sizeLabel": "65.97 MB",
+      "sha256": "8b8bf18d6ca4e2de3a60ff31b0f0fc57b937b077183b25d85942bb8d67c78eaa",
       "installSteps": [
         "Download APEX-Remote-Android.apk on your Android device (or adb install APEX-Remote-Android.apk)",
         "Enable Install Unknown Apps if prompted by Android",

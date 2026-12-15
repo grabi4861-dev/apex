@@ -33,6 +33,24 @@ def compute_time_greeting(dt: Optional[datetime] = None) -> str:
     return "GOOD NIGHT"
 
 
+def build_startup_greeting_message(
+    user_name: str = "",
+    dt: Optional[datetime] = None,
+) -> tuple[str, str]:
+    """Return (short_header, full_greeting_sentence) tailored to actual local OS time."""
+    now = dt or datetime.now().astimezone()
+    hour = now.hour
+    clean_name = user_name.strip()
+    name_part = f", {clean_name}" if clean_name else ""
+    if 5 <= hour < 12:
+        return "GOOD MORNING", f"Good morning! Welcome back{name_part}. APEX is ready."
+    if 12 <= hour < 17:
+        return "GOOD AFTERNOON", f"Good afternoon! Welcome back{name_part}. Your personal AI executive is online."
+    if 17 <= hour < 21:
+        return "GOOD EVENING", f"Good evening! Welcome back{name_part}. All systems are ready."
+    return "GOOD NIGHT", f"Good night! Welcome back{name_part}. APEX is ready when you are."
+
+
 def format_welcome_datetime(dt: Optional[datetime] = None) -> tuple[str, str, str]:
     """Return (greeting, formatted_date, formatted_time) using the system clock."""
     now = dt or datetime.now().astimezone()
@@ -57,6 +75,7 @@ class WelcomeExperienceWidget(QWidget):
         self.settings = settings
         self._auto_advance_ms = max(0, int(auto_advance_ms))
         self._completed = False
+        self._user_name = ""
 
         self.setObjectName("WelcomeOverlay")
         self.setStyleSheet(
@@ -131,8 +150,16 @@ class WelcomeExperienceWidget(QWidget):
 
         self.welcome_back_lbl = QLabel("Welcome back.")
         self.welcome_back_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.welcome_back_lbl.setWordWrap(True)
         self.welcome_back_lbl.setStyleSheet("color: #9AA3B5; font-size: 13px; margin-top: 4px;")
         c_layout.addWidget(self.welcome_back_lbl)
+
+        self.audio_notice_lbl = QLabel("")
+        self.audio_notice_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.audio_notice_lbl.setWordWrap(True)
+        self.audio_notice_lbl.setStyleSheet("color: #F59E0B; font-size: 11px; margin-top: 2px;")
+        self.audio_notice_lbl.setVisible(False)
+        c_layout.addWidget(self.audio_notice_lbl)
 
         btn_row = QHBoxLayout()
         btn_row.setContentsMargins(0, 14, 0, 0)
@@ -167,14 +194,22 @@ class WelcomeExperienceWidget(QWidget):
         self._advance_timer.timeout.connect(self.dismiss)
 
     def set_user_name(self, name: str) -> None:
-        clean = name.strip()
-        self.welcome_back_lbl.setText(f"Welcome back, {clean}." if clean else "Welcome back.")
+        self._user_name = name.strip()
+        self.refresh_clock()
+
+    def set_audio_notice(self, message: str) -> None:
+        clean = message.strip()
+        self.audio_notice_lbl.setText(clean)
+        self.audio_notice_lbl.setVisible(bool(clean))
 
     def refresh_clock(self) -> None:
-        greeting, date_str, time_str = format_welcome_datetime()
+        now = datetime.now().astimezone()
+        greeting, date_str, time_str = format_welcome_datetime(now)
+        _title, sentence = build_startup_greeting_message(self._user_name, dt=now)
         self.greeting_lbl.setText(greeting)
         self.date_lbl.setText(date_str)
         self.time_lbl.setText(time_str)
+        self.welcome_back_lbl.setText(sentence)
 
     def start_sequence(self) -> None:
         """Start fade-in animation, live clock tick, and automatic transition."""

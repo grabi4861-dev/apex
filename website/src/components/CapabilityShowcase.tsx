@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Capability3DStage, { CapabilityStageMode } from "@/components/Capability3DStage";
+import { MotionReveal } from "@/components/MotionPrimitives";
 import { useApexTheme } from "@/components/ThemeProvider";
 
 export interface CapabilityItem {
@@ -214,6 +215,7 @@ export default function CapabilityShowcase() {
 
   return (
     <section id="capabilities" className="mx-auto max-w-7xl px-6 py-20">
+      <MotionReveal>
       <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="apex-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11px] font-medium tracking-[0.16em]">
@@ -245,7 +247,9 @@ export default function CapabilityShowcase() {
           ))}
         </div>
       </div>
+      </MotionReveal>
 
+      <MotionReveal delayMs={80}>
       <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="grid gap-3 sm:grid-cols-2">
           {visible.map((item) => {
@@ -325,6 +329,7 @@ export default function CapabilityShowcase() {
           </div>
         </div>
       </div>
+      </MotionReveal>
     </section>
   );
 }

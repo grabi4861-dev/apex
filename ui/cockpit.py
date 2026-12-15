@@ -52,7 +52,7 @@ from ui.onboarding import (
 )
 from ui.vision_view import ScreenVisionScreen
 from ui.voice_view import VoiceSettingsScreen
-from ui.welcome import WelcomeExperienceWidget
+from ui.welcome import WelcomeExperienceWidget, build_startup_greeting_message
 from ui.widgets import ApexLogoWidget
 from voice.pipeline import VoiceAssistantService
 
@@ -173,6 +173,7 @@ class _VoiceSignalBridge(QObject):
     ipc_command = Signal(str)
     capture_indicator = Signal(bool, str)
     webcam_indicator = Signal(bool, str)
+    greeting_notice = Signal(str)
 
 
 class ApexCockpitWindow(QMainWindow):
@@ -436,6 +437,8 @@ class ApexCockpitWindow(QMainWindow):
         self._force_exit = False
         self._restart_requested = False
         self._background_mode = False
+        self._startup_greeting_spoken = False
+        self._voice_bridge.greeting_notice.connect(self.welcome_widget.set_audio_notice)
         self.tray_manager = ApexTrayManager(self)
         self._voice_bridge.state_changed.connect(self.tray_manager.set_status_from_voice)
         self.chat_screen.mode_combo.currentIndexChanged.connect(lambda _i: self.tray_manager.sync_controls())
@@ -455,6 +458,7 @@ class ApexCockpitWindow(QMainWindow):
         self.dashboard_screen.refresh_metrics()
         self.remote_screen.refresh()
         self._root_stack.setCurrentIndex(0)
+        self._trigger_startup_greeting_once()
 
     def toggle_theme_mode(self) -> None:
         self._theme_mode = "light" if self._theme_mode == "dark" else "dark"
@@ -491,11 +495,48 @@ class ApexCockpitWindow(QMainWindow):
             self.onboarding_widget.on_phone_paired(device_info)
         self.remote_screen.refresh()
 
+    def _trigger_startup_greeting_once(self) -> None:
+        """Compute local-time greeting and speak it once per application launch if audio output is enabled."""
+        if self._startup_greeting_spoken:
+            return
+        self._startup_greeting_spoken = True
+
+        saved_name = (self.service.db.get_state("user_display_name") or "").strip()
+        _short, spoken_text = build_startup_greeting_message(saved_name)
+        voice_out_pref = self.service.db.get_state("voice_output_enabled")
+        voice_enabled = True if voice_out_pref is None else (voice_out_pref == "true")
+        quiet_mode = (self.service.db.get_state("quiet_mode") == "true")
+
+        if not self.voice_service.mic.permission_granted:
+            self.welcome_widget.set_audio_notice(
+                "Microphone permission is off — greeting displayed visually. Enable mic access in Voice Settings for hands-free listening."
+            )
+
+        if quiet_mode or not voice_enabled or self.voice_service.tts.volume <= 0.0:
+            return
+
+        def _speak_bg() -> None:
+            try:
+                res = self.voice_service.speak_startup_greeting(
+                    spoken_text,
+                    quiet_mode=quiet_mode,
+                    voice_output_enabled=voice_enabled,
+                )
+                if not res.get("ok") and res.get("error"):
+                    self._voice_bridge.greeting_notice.emit(
+                        f"Voice greeting unavailable ({res['error']}). Displayed visually."
+                    )
+            except Exception as exc:
+                self._voice_bridge.greeting_notice.emit(
+                    f"Voice greeting unavailable ({exc}). Displayed visually."
+                )
+
+        threading.Thread(target=_speak_bg, name="ApexStartupGreeting", daemon=True).start()
+
     def show_welcome_experience(self) -> None:
         """Display onboarding if incomplete or API key missing, else skip directly to welcome/cockpit."""
         saved_name = self.service.db.get_state("user_display_name") or ""
-        if saved_name:
-            self.welcome_widget.set_user_name(saved_name)
+        self.welcome_widget.set_user_name(saved_name)
         if needs_first_time_onboarding(self.service, self.settings):
             if is_onboarding_completed(self.service) and not self.settings.has_gemini_key():
                 self.onboarding_widget.open_api_key_step()
@@ -505,6 +546,7 @@ class ApexCockpitWindow(QMainWindow):
             return
         self._root_stack.setCurrentWidget(self.welcome_widget)
         self.welcome_widget.start_sequence()
+        self._trigger_startup_greeting_once()
 
     def _on_capture_indicator(self, active: bool, label: str) -> None:
         self.vision_screen.set_capture_indicator(active, label)

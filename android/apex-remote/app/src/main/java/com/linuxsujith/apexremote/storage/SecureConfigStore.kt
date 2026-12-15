@@ -192,6 +192,7 @@ class SecureConfigStore(context: Context) {
             .remove("laptop_distro")
             .remove("cached_health_json")
             .remove("last_sync_at")
+            .remove("last_connected_at")
             .apply()
     }
 
@@ -208,6 +209,14 @@ class SecureConfigStore(context: Context) {
     }
 
     fun getLastSyncAt(): String = prefs.getString("last_sync_at", "") ?: ""
+
+    fun saveLastConnectedAt(label: String) {
+        if (label.isNotBlank()) {
+            prefs.edit().putString("last_connected_at", label).apply()
+        }
+    }
+
+    fun getLastConnectedAt(): String = prefs.getString("last_connected_at", "") ?: ""
 
     fun hasSeenAlert(alertId: String): Boolean {
         val seen = prefs.getStringSet("seen_alerts", emptySet()) ?: emptySet()

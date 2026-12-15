@@ -79,15 +79,35 @@ object NavChrome {
                 txt.setTextColor(ContextCompat.getColor(activity, R.color.apex_success))
                 txt.text = if (hostPrefix != null) "$hostPrefix · Online" else detail.ifBlank { "Online" }
             }
-            ConnectionState.CONNECTING, ConnectionState.RECONNECTING -> {
+            ConnectionState.SEARCHING,
+            ConnectionState.QR_SCANNING,
+            ConnectionState.PAIRING,
+            ConnectionState.WAITING_FOR_APPROVAL,
+            ConnectionState.CONNECTING,
+            ConnectionState.RECONNECTING -> {
                 dot.setBackgroundResource(R.drawable.bg_pill_warning)
                 txt.setTextColor(ContextCompat.getColor(activity, R.color.apex_warning))
-                txt.text = if (hostPrefix != null) "$hostPrefix · Connecting" else detail.ifBlank { "Connecting..." }
+                val label = when (state) {
+                    ConnectionState.SEARCHING -> "Searching"
+                    ConnectionState.QR_SCANNING -> "QR Scanning"
+                    ConnectionState.PAIRING -> "Pairing"
+                    ConnectionState.WAITING_FOR_APPROVAL -> "Waiting Approval"
+                    ConnectionState.RECONNECTING -> "Reconnecting"
+                    else -> "Connecting"
+                }
+                txt.text = if (hostPrefix != null) "$hostPrefix · $label" else detail.ifBlank { "$label..." }
             }
-            ConnectionState.DISCONNECTED -> {
+            ConnectionState.DISCONNECTED,
+            ConnectionState.CONNECTION_FAILED,
+            ConnectionState.DEVICE_UNAVAILABLE -> {
                 dot.setBackgroundResource(R.drawable.bg_pill_error)
                 txt.setTextColor(ContextCompat.getColor(activity, R.color.apex_error))
-                txt.text = if (hostPrefix != null) "$hostPrefix · Offline" else "Offline"
+                val suffix = when (state) {
+                    ConnectionState.CONNECTION_FAILED -> "Connection Failed"
+                    ConnectionState.DEVICE_UNAVAILABLE -> "Unavailable"
+                    else -> "Offline"
+                }
+                txt.text = if (hostPrefix != null) "$hostPrefix · $suffix" else suffix
             }
             ConnectionState.NOT_PAIRED -> {
                 dot.setBackgroundResource(R.drawable.bg_pill_error)
