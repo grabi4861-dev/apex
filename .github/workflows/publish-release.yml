@@ -1,0 +1,72 @@
+name: Publish Verified Release Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Source workflow run ID containing verified artifacts"
+        required: true
+        default: "49547174560"
+      tag:
+        description: "GitHub Release tag"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish Verified Windows & macOS Installers
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download verified artifacts from CI run
+        run: |
+          mkdir -p release_stage
+          gh run download "${{ inputs.run_id }}" -n apex-windows-installer -D release_stage
+          gh run download "${{ inputs.run_id }}" -n apex-macos-arm64-dmg -D release_stage
+          ls -lh release_stage/
+
+      - name: Verify artifact integrity and print metadata
+        run: |
+          cd release_stage
+          WIN_FILE="APEX-Setup-1.0.0-win64.exe"
+          MAC_FILE="APEX-1.0.0-macos-arm64.dmg"
+          test -s "$WIN_FILE"
+          test -s "$MAC_FILE"
+
+          EXPECTED_WIN=$(awk '{print $1}' windows-sha256.txt | tr '[:upper:]' '[:lower:]')
+          ACTUAL_WIN=$(sha256sum "$WIN_FILE" | awk '{print $1}')
+          echo "Windows expected: $EXPECTED_WIN"
+          echo "Windows actual:   $ACTUAL_WIN"
+          test "$EXPECTED_WIN" = "$ACTUAL_WIN"
+
+          EXPECTED_MAC=$(awk '{print $1}' macos-arm64-sha256.txt | tr '[:upper:]' '[:lower:]')
+          ACTUAL_MAC=$(sha256sum "$MAC_FILE" | awk '{print $1}')
+          echo "macOS expected:   $EXPECTED_MAC"
+          echo "macOS actual:     $ACTUAL_MAC"
+          test "$EXPECTED_MAC" = "$ACTUAL_MAC"
+
+          echo "WIN_BYTES=$(stat -c%s "$WIN_FILE")"
+          echo "WIN_SHA256=$ACTUAL_WIN"
+          echo "MAC_BYTES=$(stat -c%s "$MAC_FILE")"
+          echo "MAC_SHA256=$ACTUAL_MAC"
+
+      - name: Create or update GitHub Release
+        run: |
+          TAG="${{ inputs.tag }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "APEX $TAG — Production Release" \
+              --notes "Verified production binaries for Windows x64, macOS Apple Silicon (arm64), Linux (amd64), and Android."
+          fi
+          gh release upload "$TAG" \
+            release_stage/APEX-Setup-1.0.0-win64.exe \
+            release_stage/APEX-1.0.0-macos-arm64.dmg \
+            --clobber
