@@ -246,6 +246,10 @@ def test_deb_package_and_website_release_checksums():
         assert actual_sha == entry["sha256"]
         assert actual_sha in sums_file.read_text(encoding="utf-8")
 
-    # Verify Windows and macOS are honestly flagged unavailable for binary download
-    assert data["platforms"]["windows"]["available"] is False
-    assert data["platforms"]["macos"]["available"] is False
+    # Verify Windows and macOS point to permanent GitHub Release binaries with published SHA-256s
+    for key in ("windows", "macos"):
+        entry = data["platforms"][key]
+        assert entry["available"] is True
+        assert entry["downloadPath"].startswith("https://github.com/grabi4861-dev/apex/releases/download/")
+        assert len(entry["sha256"]) == 64
+        assert entry["sha256"] in sums_file.read_text(encoding="utf-8")

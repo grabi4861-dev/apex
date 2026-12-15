@@ -24,7 +24,7 @@
       "available": true,
       "name": "APEX Remote for Android",
       "packageType": "Android APK (.apk)",
-      "architecture": "Android 8.0+ (API 26+) \u00b7 Release-Signed & Unit-Tested APK",
+      "architecture": "Android 8.0+ (API 26+) · Release-Signed & Unit-Tested APK",
       "fileName": "APEX-Remote-Android.apk",
       "downloadPath": "/releases/APEX-Remote-Android.apk",
       "sizeBytes": 69170429,
@@ -38,38 +38,38 @@
       "releaseNotes": "Material 3 DayNight Obsidian Titanium & Alabaster Ceramic redesign, AndroidX BiometricPrompt launch lock, LAN multicast + WSS Relay QR pairing, Voice Remote, and Live Laptop Camera streaming."
     },
     "windows": {
-      "available": false,
+      "available": true,
       "name": "APEX Desktop for Windows",
-      "packageType": "Inno Setup Script + PowerShell Builder (Source)",
-      "architecture": "Windows 10/11 x64",
-      "fileName": "packaging/windows/build_windows.ps1",
-      "downloadPath": null,
-      "sizeBytes": 0,
-      "sizeLabel": "Build on Windows host",
-      "sha256": null,
+      "packageType": "Windows Installer (.exe)",
+      "architecture": "Windows 10 / 11 (x64)",
+      "fileName": "APEX-Setup-1.0.0-win64.exe",
+      "downloadPath": "https://github.com/grabi4861-dev/apex/releases/download/v1.0.0/APEX-Setup-1.0.0-win64.exe",
+      "sizeBytes": 167793395,
+      "sizeLabel": "160.02 MB",
+      "sha256": "6d1181d1c26e88dcbed8eed012d855c340d47fe0f79130d7c51b66eb9ba2db68",
       "installSteps": [
-        "Clone or copy the APEX source repository onto a Windows 10/11 x64 machine",
-        "Run .\\\\packaging\\\\windows\\\\build_windows.ps1 in PowerShell",
-        "Install using dist\\\\APEX-Setup-1.0.0-win64.exe (requires native Windows test)"
+        "Download APEX-Setup-1.0.0-win64.exe and double-click to launch the Windows Setup wizard",
+        "Verify SHA-256: Get-FileHash $HOME\\Downloads\\APEX-Setup-1.0.0-win64.exe -Algorithm SHA256",
+        "Complete installation into %LOCALAPPDATA%\\APEX and launch APEX Desktop"
       ],
-      "releaseNotes": "WindowsPlatformAdapter & Inno Setup script included; binary installer not published until built and tested on native Windows hardware."
+      "releaseNotes": "Verified Windows 10/11 x64 installer with native Win32/PowerShell automation, Credential Manager API key storage, Registry autostart, SAPI/Piper TTS startup greeting, and clean uninstallation."
     },
     "macos": {
-      "available": false,
+      "available": true,
       "name": "APEX Desktop for macOS",
-      "packageType": "App Bundle / DMG Script (Source)",
-      "architecture": "Apple Silicon (arm64) & Intel (x86_64)",
-      "fileName": "packaging/macos/build_macos.sh",
-      "downloadPath": null,
-      "sizeBytes": 0,
-      "sizeLabel": "Build on macOS host",
-      "sha256": null,
+      "packageType": "macOS Disk Image (.dmg)",
+      "architecture": "Apple Silicon (arm64) · macOS 14+",
+      "fileName": "APEX-1.0.0-macos-arm64.dmg",
+      "downloadPath": "https://github.com/grabi4861-dev/apex/releases/download/v1.0.0/APEX-1.0.0-macos-arm64.dmg",
+      "sizeBytes": 222773108,
+      "sizeLabel": "212.45 MB",
+      "sha256": "f4adf84cc281f7e21de5ea4f5fad1bd8b85d618e6bd35ac0ebd14308f31790bf",
       "installSteps": [
-        "Clone or copy APEX on macOS with Python 3.11+ and Xcode CLI tools",
-        "Run bash packaging/macos/build_macos.sh",
-        "Grant Microphone, Accessibility, and Screen Recording permissions in System Settings"
+        "Download and open APEX-1.0.0-macos-arm64.dmg",
+        "Drag APEX.app into your Applications folder",
+        "Grant Microphone, Camera, Accessibility, and Screen Recording permissions in System Settings"
       ],
-      "releaseNotes": "MacOSPlatformAdapter & DMG packaging script included; signed DMG not published until built and tested on Apple hardware."
+      "releaseNotes": "Verified Apple Silicon (arm64) APEX.app bundle inside DMG with ad-hoc codesign, TCC permission descriptions, macOS Keychain storage, LaunchAgent startup, and native Apple Events integration."
     }
   }
 }

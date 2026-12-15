@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: "Are Windows and macOS installers available today?",
-    a: "Windows and macOS source platforms and packaging scripts (`apex.iss`, `build_windows.ps1`, `build_macos.sh`) exist in the repository, while signed release binaries cannot be compiled without native Windows/macOS runners and are marked Coming Soon on the Downloads page.",
+    a: "Yes. Verified installers for Windows 10/11 (x64, `APEX-Setup-1.0.0-win64.exe`) and macOS Apple Silicon (arm64, `APEX-1.0.0-macos-arm64.dmg`) are published alongside Linux (.deb) and Android (.apk) on the Downloads page with SHA-256 verification.",
   },
   {
     q: "How is my Gemini API key stored?",

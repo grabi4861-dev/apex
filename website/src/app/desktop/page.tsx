@@ -21,19 +21,19 @@ const PLATFORMS = [
   },
   {
     os: "Windows",
-    status: "Source Ready · Binary Coming Soon",
+    status: "Verified Installer (.exe)",
     arch: "Windows 10 / 11 (x64)",
     details: "Platform adapter integrates Registry startup (`HKCU\\...\\Run`), WinRT Toast notifications, WMI/PowerShell lock/sleep/restart/shutdown, Core Audio volume keys, and DirectShow webcam discovery.",
     href: "/downloads?os=windows",
-    cta: "View Windows Guide",
+    cta: "Download for Windows",
   },
   {
     os: "macOS",
-    status: "Source Ready · Binary Coming Soon",
-    arch: "macOS 14+ (Apple Silicon arm64 / Intel x86_64)",
+    status: "Verified Apple Silicon (.dmg)",
+    arch: "macOS 14+ (Apple Silicon arm64)",
     details: "Platform adapter integrates LaunchAgents (`~/Library/LaunchAgents`), `osascript` notifications/volume, TCC microphone/camera prompts, and AVFoundation webcam streaming.",
     href: "/downloads?os=macos",
-    cta: "View macOS Guide",
+    cta: "Download for macOS",
   },
 ];
 

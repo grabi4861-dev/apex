@@ -1,2 +1,4 @@
 dfef9fe7cb5bafed67e9ade28f2a48dad4040298221c5c32cd43307626a46825  apex-agent_1.0.0_amd64.deb
 8b8bf18d6ca4e2de3a60ff31b0f0fc57b937b077183b25d85942bb8d67c78eaa  APEX-Remote-Android.apk
+6d1181d1c26e88dcbed8eed012d855c340d47fe0f79130d7c51b66eb9ba2db68  APEX-Setup-1.0.0-win64.exe
+f4adf84cc281f7e21de5ea4f5fad1bd8b85d618e6bd35ac0ebd14308f31790bf  APEX-1.0.0-macos-arm64.dmg
